@@ -1,0 +1,389 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+cursor-reel.tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+export type ReelItem = { src: string; alt: string; title: string; client?: string; tag?: string; href?: string };
+
+type Props = {
+  items: ReelItem[];
+  /** How far the title trails the pointer, 0 (glued) to 1 (lazy). */
+  lag?: number;
+  className?: string;
+};
+
+const SCENE = "cubic-bezier(0.76, 0, 0.24, 1)";
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * A reel of full-screen frames that stack as you scroll: each one slides up over the last, which drifts back and
+ * dims underneath. The title of the frame on screen rides with the pointer, trailing it a little, and hands
+ * over to the next title as each frame takes the screen; the frame's tag sits on the right edge, level with it.
+ */
+export function CursorReel({ items, lag = 0.5, className = "" }: Props) {
+  const host = useRef<HTMLElement>(null);
+  const frames = useRef<(HTMLDivElement | null)[]>([]);
+  const caption = useRef<HTMLDivElement>(null);
+  const settings = useRef({ lag });
+  useEffect(() => {
+    settings.current = { lag };
+  });
+  const [active, setActive] = useState(0);
+  const [prev, setPrev] = useState<{ index: number; dir: number } | null>(null);
+  const n = items.length;
+
+  useEffect(() => {
+    const el = host.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let then = performance.now();
+    let shown = 0;
+    // Where the title is going and where it is: the pointer, or the middle of the screen when there's none.
+    const aim = { x: window.innerWidth / 2, y: window.innerHeight / 2, has: false };
+    const at = { x: aim.x, y: aim.y };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      aim.x = e.clientX;
+      aim.y = e.clientY;
+      aim.has = true;
+      wake();
+    };
+    const onLeave = () => {
+      aim.has = false;
+      wake();
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    // The loop runs only while the reel is on screen and the title is still catching up with its aim; it sleeps
+    // once the title has arrived and wakes on scroll, pointer or resize.
+    let onScreen = false;
+    let running = false;
+    const wake = () => {
+      if (running || !onScreen) return;
+      running = true;
+      then = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (!onScreen && caption.current) caption.current.style.opacity = "0";
+      wake();
+    });
+    io.observe(el);
+
+    function tick() {
+      if (!onScreen) {
+        running = false;
+        return;
+      }
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - then) / 1000);
+      then = now;
+      // Every box is read before anything is written, so the frame never forces a second layout.
+      const b = el.getBoundingClientRect();
+      const tops = frames.current.map((node) => node?.parentElement?.getBoundingClientRect().top ?? Infinity);
+      const vh = window.innerHeight;
+      const inView = b.top < vh && b.bottom > 0;
+      if (caption.current) caption.current.style.opacity = inView && b.top < vh * 0.5 && b.bottom > vh * 0.5 ? "1" : "0";
+      if (!inView) {
+        running = false;
+        return;
+      }
+      // Each frame drifts and dims as the next one comes up over it (only the scroll's own position, eased by
+      // the scroll itself, so this part is scrubbed: it's parallax).
+      let now_ = 0;
+      frames.current.forEach((node, i) => {
+        if (!node) return;
+        const top = tops[i];
+        if (top <= vh * 0.5) now_ = i;
+        const next = tops[i + 1] ?? Infinity;
+        const cover = reduced ? 0 : clamp(1 - next / vh, 0, 1);
+        // It drifts up a little under the incoming frame, a slower layer behind a faster one; the edge it
+        // uncovers stays hidden under the frame coming up.
+        node.style.transform = `translateY(${(-cover * 22).toFixed(2)}vh)`;
+        node.style.filter = cover > 0.001 ? `brightness(${(1 - cover * 0.55).toFixed(3)})` : "";
+      });
+      if (now_ !== shown) {
+        setPrev({ index: shown, dir: now_ > shown ? 1 : -1 });
+        setActive(now_);
+        shown = now_;
+      }
+      // The title follows with a time-corrected lag; without a pointer it rests in the middle.
+      const tx = aim.has ? aim.x : window.innerWidth / 2;
+      const ty = aim.has ? aim.y : vh / 2;
+      const k = reduced ? 1 : 1 - Math.exp(-dt * (3 + (1 - settings.current.lag) * 14));
+      at.x += (tx - at.x) * k;
+      at.y += (ty - at.y) * k;
+      const settled = Math.abs(tx - at.x) < 0.1 && Math.abs(ty - at.y) < 0.1;
+      if (settled) {
+        at.x = tx;
+        at.y = ty;
+      }
+      if (caption.current) {
+        caption.current.style.setProperty("--x", `${at.x.toFixed(1)}px`);
+        caption.current.style.setProperty("--y", `${at.y.toFixed(1)}px`);
+      }
+      // The title has arrived: this frame is final until the scroll or the pointer moves.
+      if (settled) {
+        running = false;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      removeEventListener("scroll", wake);
+      removeEventListener("resize", wake);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+    };
+  }, [n]);
+
+  return (
+    <section ref={host} aria-label="Reel" className={`relative bg-black text-white ${className}`}>
+      {items.map((it, i) => (
+        <div key={i} className="sticky top-0 h-svh overflow-hidden" style={{ zIndex: i + 1 }}>
+          <div
+            ref={(el) => {
+              frames.current[i] = el;
+            }}
+            className="absolute inset-0 origin-top will-change-transform"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- stacked by hand */}
+            <img src={it.src} alt={it.alt} draggable={false} className="size-full object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_50%,rgba(0,0,0,0)_40%,rgba(0,0,0,0.35))]" />
+          </div>
+          {it.href && (
+            <a href={it.href} className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white">
+              <span className="sr-only">
+                {it.client ? `${it.client}, ` : ""}
+                {it.title}
+              </span>
+            </a>
+          )}
+        </div>
+      ))}
+      {/* The title that rides the pointer, and the tag on the right edge, level with it. */}
+      <div ref={caption} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] opacity-0 transition-opacity duration-500">
+        <div className="absolute top-0 left-0 translate-x-[calc(var(--x)_+_18px)] translate-y-[calc(var(--y)_-_50%)]">
+          <Swap index={active} prev={prev} className="text-[clamp(1.4rem,2.4vw,2.25rem)] leading-none font-semibold tracking-[-0.02em] uppercase">
+            {(i) => items[i].client ?? items[i].title}
+          </Swap>
+          <Swap index={active} prev={prev} delay={70} className="mt-1 text-[15px] leading-[20px] text-white/80">
+            {(i) => (items[i].client ? items[i].title : "")}
+          </Swap>
+        </div>
+        <div className="absolute right-[3vw] hidden translate-y-[calc(var(--y)_-_50%)] text-[14px] font-medium md:block">
+          <Swap index={active} prev={prev} delay={120}>
+            {(i) => items[i].tag ?? ""}
+          </Swap>
+        </div>
+      </div>
+      <style>{`
+        @keyframes reel-in { from { transform: translateY(calc(var(--dir) * 135%)); } to { transform: none; } }
+        @keyframes reel-out { from { transform: none; } to { transform: translateY(calc(var(--dir) * -135%)); } }
+        @media (prefers-reduced-motion: reduce) { .reel-move { animation: none !important; } }
+      `}</style>
+    </section>
+  );
+}
+
+/** Old and new text in one cell, clipped top and bottom only: the old leaves and the new arrives the way we moved. */
+function Swap({ index, prev, delay = 0, className = "", children }: { index: number; prev: { index: number; dir: number } | null; delay?: number; className?: string; children: (i: number) => React.ReactNode }) {
+  const dir = prev?.dir ?? 1;
+  const part = (i: number, leaving: boolean) => (
+    <span className="inline-block py-[0.12em] whitespace-nowrap [clip-path:inset(0_-0.3em)]">
+      <span className="reel-move inline-block" style={{ ["--dir" as string]: dir, animation: prev ? `${leaving ? "reel-out" : "reel-in"} 0.9s ${SCENE} ${delay + (leaving ? 0 : 110)}ms both` : undefined }}>
+        {children(i)}
+      </span>
+    </span>
+  );
+  return (
+    <div className={`grid ${className}`}>
+      {prev && prev.index !== index && (
+        <span key={`o${prev.index}-${index}`} className="[grid-area:1/1]">
+          {part(prev.index, true)}
+        </span>
+      )}
+      <span key={`i${index}`} className="[grid-area:1/1]">
+        {part(index, false)}
+      </span>
+    </div>
+  );
+}
+
+export default CursorReel;
+
+
+demo.tsx
+"use client";
+
+import { CursorReel } from "@/components/ui/cursor-reel";
+
+const settings = {
+  lag: 0.5
+};
+
+/* The demo's Google Fonts. In a Next.js app, use next/font/google instead. */
+if (typeof document !== "undefined" && !document.getElementById("cursor-reel-fonts")) {
+  const style = document.createElement("style");
+  style.id = "cursor-reel-fonts";
+  style.textContent = "@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap'); .rh-inter-tight { font-family: 'Inter Tight', sans-serif; }";
+  document.head.appendChild(style);
+}
+
+const cinematic = [
+  {
+    "name": "neon-portrait",
+    "title": "Neon",
+    "alt": "A woman lit red against teal neon",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1556,
+    "src": "https://cdn.21st.dev/assets/mirror/d9/d9e1b344686856488942cfc690391d1573ce3d4f325909133da66ccecd5f6725.webp"
+  },
+  {
+    "name": "dark-portrait",
+    "title": "Quiet",
+    "alt": "A woman in shadow against black",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1314,
+    "src": "https://cdn.21st.dev/assets/mirror/7f/7fd34e327c7b0b94276c5af95852a76769c5563dadacee812c8b15a3b194ebff.webp"
+  },
+  {
+    "name": "night-bus",
+    "title": "Night Bus",
+    "alt": "Passengers behind a fogged red bus window at night",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/f4/f487417bbff2566ed13e53b39c1d4a811eb02a61b37fda8a0ea1f4c145525076.webp"
+  },
+  {
+    "name": "night-street",
+    "title": "Walk Home",
+    "alt": "A lone figure walking down a snowy street at night",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1335,
+    "src": "https://cdn.21st.dev/assets/mirror/7f/7f2ca8dc68e47405edd5a0376547da48071e3af24a99a35ba7c5056604a2bdc8.webp"
+  },
+  {
+    "name": "blonde-portrait",
+    "title": "Corridor",
+    "alt": "A woman in a black collar in a pale corridor",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/b3/b377f3fe39cac6b389b57e7cef401f29e29489a1e00aa575f7f9e17c600a603e.webp"
+  },
+  {
+    "name": "red-blue-portrait",
+    "title": "Signal",
+    "alt": "A man in glasses lit red and blue",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/57/57d07c05d95ac65fd05abeba9bbe70e06c24ace606b464d6f5bc92113f4475bf.webp"
+  },
+  {
+    "name": "bus-portrait",
+    "title": "Last Stop",
+    "alt": "A woman in amber light on an empty bus",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1125,
+    "src": "https://cdn.21st.dev/assets/mirror/d3/d394221393cc0d932f49661ddb29d710d163f6aa3641da31f68577d7a5f00ecb.webp"
+  },
+  {
+    "name": "studio-chair",
+    "title": "Studio",
+    "alt": "A seated figure among easels in a dark studio",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1323,
+    "src": "https://cdn.21st.dev/assets/mirror/c8/c8092060a661e6deb599686264cfddc701ce3ade20af1a1862d82b9af55ea0e7.webp"
+  },
+  {
+    "name": "garage-portrait",
+    "title": "Level Two",
+    "alt": "A woman under strip lights in a car park",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1125,
+    "src": "https://cdn.21st.dev/assets/mirror/1e/1e9375b2c5313f59e7f8af965339526d2e5442b6c3fb1c0ad329a6dd6e25a6fe.webp"
+  }
+];
+
+const type = { className: "rh-inter-tight", style: { fontFamily: "'Inter Tight', sans-serif" } };
+
+const work = [
+  { client: "Northlight", title: "After Hours", tag: "Film" },
+  { client: "Hollis", title: "Quiet Rooms", tag: "Campaign" },
+  { client: "Route 205", title: "Night Bus", tag: "Film" },
+  { client: "Ember Co.", title: "Walk Home", tag: "Title Sequence" },
+  { client: "Atelier Vos", title: "Corridor", tag: "Campaign" },
+  { client: "Signal", title: "Red Shift", tag: "Music Video" },
+];
+
+function DemoContent(props: Partial<typeof settings> = {}) {
+  const v = { ...settings, ...props };
+  const items = work.map((w, i) => ({ ...w, src: cinematic[[0, 1, 2, 3, 4, 5][i]].src, alt: cinematic[i].alt, href: "#" }));
+  return (
+    <main className={`${type.className} bg-black text-white`}>
+      <header className="flex min-h-[70svh] flex-col justify-end px-[5vw] pb-[10vh]">
+        <h1 className="max-w-[14ch] text-[clamp(3rem,8vw,7rem)] leading-[0.92] font-semibold tracking-[-0.045em]">Selected Films.</h1>
+        <p className="mt-6 max-w-[24rem] text-[17px] leading-[25px] text-white/65">Scroll through the reel. The title follows your pointer.</p>
+      </header>
+      <CursorReel items={items} lag={Number(v.lag)} />
+      <footer className="flex min-h-[60svh] items-center px-[5vw]">
+        <p className="text-[clamp(2rem,5vw,4rem)] leading-none font-semibold tracking-[-0.04em]">That&apos;s a Wrap.</p>
+      </footer>
+    </main>
+  );
+}
+
+/** The demo in its own colours, filling the frame. */
+export default function Demo(props: Partial<typeof settings> = {}) {
+  return (
+    <div className="min-h-svh w-full" style={{ background: "#000000" }}>
+      <DemoContent {...props} />
+    </div>
+  );
+}
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
