@@ -1,0 +1,384 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+window-grid.tsx
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { type CSSProperties, useRef } from "react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+export type WindowItem = {
+  src: string;
+  alt: string;
+  title: string;
+  href?: string;
+};
+
+type Props = {
+  items: WindowItem[];
+  /** How big each window starts, as a share of its frame, 0 to 1. */
+  start?: number;
+  /** How long a window takes to open, in seconds. */
+  duration?: number;
+  className?: string;
+};
+
+/** Where an item sits: its column, its width within that column, how it sits in its row (top or bottom), how far it
+ *  drops below the row's top in vw, and the bottom corner its window opens from. Every picture is square. */
+type Place = { col: number; width: number; align: "start" | "end"; drop: number; corner: "left" | "right" };
+
+// Three across, on three fixed columns (wide, middle, wide), in two kinds of row taken from the original and
+// alternated. A: a large square, a smaller one sitting on the row's foot, a large one. B: a small square at the left
+// of the first column, a small one dropped well down, a large one dropped a little. Every window opens from the bottom
+// corner that faces the middle of its row.
+const THREE: Place[] = [
+  { col: 1, width: 100, align: "start", drop: 0, corner: "right" },
+  { col: 2, width: 100, align: "end", drop: 0, corner: "left" },
+  { col: 3, width: 100, align: "start", drop: 0, corner: "left" },
+  { col: 1, width: 72.4, align: "start", drop: 0, corner: "left" },
+  { col: 2, width: 100, align: "start", drop: 18.8, corner: "right" },
+  { col: 3, width: 100, align: "start", drop: 4.5, corner: "left" },
+];
+// Two across on a 12-column grid, staggered.
+const TWO: Place[] = [
+  { col: 1, width: 100, align: "start", drop: 0, corner: "right" },
+  { col: 2, width: 100, align: "start", drop: 12, corner: "left" },
+];
+// One down the middle, large and small in turn.
+const ONE: Place[] = [
+  { col: 1, width: 100, align: "start", drop: 0, corner: "right" },
+  { col: 1, width: 78, align: "start", drop: 0, corner: "left" },
+];
+
+/**
+ * A collage of pictures that open like windows as they come into view: each starts as a small window pinned to the
+ * bottom corner facing the middle of its row and opens up and across into its full frame, revealing more of the
+ * picture rather than scaling it. It plays whenever a picture comes into view, scrolling down or up.
+ */
+export function WindowGrid({ items, start = 0.26, duration = 1.4, className = "" }: Props) {
+  const list = useRef<HTMLUListElement>(null);
+
+  // One tween per picture, set off by ScrollTrigger. The reveal is all transforms, so it stays on the compositor even
+  // on a fast scroll: the frame (which clips) scales up from its anchor corner while the picture inside is
+  // counter-scaled by the same amount, so it holds still and only settles from 112% to 100%. That reads exactly like
+  // a window opening over the picture. It plays whenever the picture comes into view, from below or from above, and
+  // resets out of sight once the picture has left the screen, ready to play again. gsap.matchMedia picks each
+  // layout's anchor corners and skips it all under reduced motion.
+  useGSAP(
+    () => {
+      const frames = gsap.utils.toArray<HTMLElement>("[data-window]", list.current);
+      const mm = gsap.matchMedia();
+      mm.add(
+        { three: "(min-width: 1024px)", two: "(min-width: 640px) and (max-width: 1023.98px)", motion: "(prefers-reduced-motion: no-preference)" },
+        (ctx) => {
+          const { three, two, motion } = ctx.conditions as { three: boolean; two: boolean; motion: boolean };
+          if (!motion) return;
+          const key = three ? "three" : two ? "two" : "one";
+          frames.forEach((el) => {
+            const origin = el.dataset[key] === "right" ? "100% 100%" : "0% 100%";
+            const pane = el.firstElementChild as HTMLElement;
+            const pic = pane.firstElementChild as HTMLElement;
+            gsap.set([pane, pic], { transformOrigin: origin, force3D: true });
+            // quickSetter needs the real properties: "scale" is a shorthand it doesn't expand.
+            const paneX = gsap.quickSetter(pane, "scaleX");
+            const paneY = gsap.quickSetter(pane, "scaleY");
+            const picX = gsap.quickSetter(pic, "scaleX");
+            const picY = gsap.quickSetter(pic, "scaleY");
+            const state = { p: 0 };
+            const render = () => {
+              const frame = start + (1 - start) * state.p;
+              const inner = (1.12 - 0.12 * state.p) / frame;
+              paneX(frame);
+              paneY(frame);
+              picX(inner);
+              picY(inner);
+            };
+            render();
+            const reveal = gsap.to(state, { p: 1, duration, ease: "power3.out", onUpdate: render, paused: true });
+            const play = () => reveal.restart();
+            // pause(0) rewinds without calling onUpdate, so draw the shut window here too; otherwise the picture stays
+            // open off screen and snaps shut the moment it plays again.
+            const reset = () => {
+              reveal.pause(0);
+              state.p = 0;
+              render();
+            };
+            // Opens once the picture is properly on screen: its top 15% up from the bottom on the way down, or its
+            // bottom 15% down from the top on the way back up, so you see it open either way.
+            ScrollTrigger.create({ trigger: el, start: "top 85%", end: "bottom 15%", onEnter: play, onEnterBack: play });
+            // Shuts again only once the picture is fully off the screen, out of sight, ready to open next time.
+            ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top", onLeave: reset, onLeaveBack: reset });
+          });
+        },
+      );
+    },
+    { scope: list, dependencies: [items, start, duration], revertOnUpdate: true },
+  );
+
+  return (
+    <ul ref={list} className={`grid grid-cols-1 gap-x-[0.65vw] gap-y-[12vw] sm:grid-cols-[7fr_5fr] sm:gap-x-[1.6vw] sm:gap-y-[7vw] lg:grid-cols-[35.65fr_25.8fr_35.65fr] lg:gap-x-[0.65vw] lg:gap-y-[6vw] ${className}`}>
+      {items.map((it, i) => {
+        const t = THREE[i % THREE.length];
+        const w = TWO[i % TWO.length];
+        const o = ONE[i % ONE.length];
+        // Each layout's place, as variables the breakpoints below pick from.
+        const vars = {
+          "--c1": `${o.col}`,
+          "--r1": `${i + 1}`,
+          "--w1": `${o.width}%`,
+          "--s1": o.align,
+          "--d1": `${o.drop}vw`,
+          "--j1": i % 2 ? "end" : "start",
+          "--c2": `${w.col}`,
+          "--r2": `${Math.floor(i / 2) + 1}`,
+          "--w2": `${w.width}%`,
+          "--s2": w.align,
+          "--d2": `${w.drop}vw`,
+          "--j2": "start",
+          "--c3": `${t.col}`,
+          "--r3": `${Math.floor(i / 3) + 1}`,
+          "--w3": `${t.width}%`,
+          "--s3": t.align,
+          "--d3": `${t.drop}vw`,
+          "--j3": "start",
+        } as CSSProperties;
+        const body = (
+          <>
+            <div data-window data-one={o.corner} data-two={w.corner} data-three={t.corner} className="relative aspect-square w-full">
+              <div className="absolute inset-0 overflow-hidden will-change-transform">
+                <div className="absolute inset-0 will-change-transform">
+                  {/* A hovered picture eases in a touch, on its own layer so it never fights the reveal. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- any source */}
+                  <img
+                    src={it.src}
+                    alt={it.alt}
+                    loading="eager"
+                    decoding="async"
+                    className="size-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  />
+                </div>
+              </div>
+            </div>
+            <p className="mt-3 text-[13px] leading-5 tracking-[0.01em] text-current/70 transition-colors duration-500 group-hover:text-current">{it.title}</p>
+          </>
+        );
+        return (
+          <li
+            key={it.src + i}
+            style={vars}
+            className="[align-self:var(--s1)] [grid-column:var(--c1)] [grid-row:var(--r1)] [justify-self:var(--j1)] [margin-top:var(--d1)] [width:var(--w1)] sm:[align-self:var(--s2)] sm:[grid-column:var(--c2)] sm:[grid-row:var(--r2)] sm:[justify-self:var(--j2)] sm:[margin-top:var(--d2)] sm:[width:var(--w2)] lg:[align-self:var(--s3)] lg:[grid-column:var(--c3)] lg:[grid-row:var(--r3)] lg:[justify-self:var(--j3)] lg:[margin-top:var(--d3)] lg:[width:var(--w3)]"
+          >
+            {it.href ? (
+              <a href={it.href} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+                {body}
+              </a>
+            ) : (
+              <div className="group">{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export default WindowGrid;
+
+
+demo.tsx
+"use client";
+
+import type { ReactNode } from "react";
+
+import { WindowGrid } from "@/components/ui/window-grid";
+
+const settings = {
+  start: 0.26,
+  duration: 1.4
+};
+
+/* The demo's Google Fonts. In a Next.js app, use next/font/google instead. */
+if (typeof document !== "undefined" && !document.getElementById("window-grid-fonts")) {
+  const style = document.createElement("style");
+  style.id = "window-grid-fonts";
+  style.textContent = "@import url('https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap'); .rh-host-grotesk { font-family: 'Host Grotesk', sans-serif; }";
+  document.head.appendChild(style);
+}
+
+const sans = { className: "rh-host-grotesk", style: { fontFamily: "'Host Grotesk', sans-serif" } };
+
+const renders = [
+  {
+    "name": "render-glass",
+    "title": "Prism",
+    "alt": "Two iridescent glass shapes floating on black",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 2250,
+    "src": "https://cdn.21st.dev/assets/mirror/b4/b4ad57085f2dd16120f6db90e0e09f7e26d078309889fa85ef08d329bcf574c0.webp"
+  },
+  {
+    "name": "render-pink-house",
+    "title": "Casa Rosa",
+    "alt": "A pink building with a yellow door, steps and a yellow tree",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 1013,
+    "src": "https://cdn.21st.dev/assets/mirror/ce/ceade36a25b69a492f1dc2db2878c17c95cc9d803fafdb50ec346686ba661dbe.webp"
+  },
+  {
+    "name": "render-chrome",
+    "title": "Loop",
+    "alt": "Chrome loops twisting on black",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 1013,
+    "src": "https://cdn.21st.dev/assets/mirror/7f/7f4928eee8092a0e66dcb5480f8b5d34e85b76fb7da6d163998e0bd8831e5e74.webp"
+  },
+  {
+    "name": "render-blue-glass",
+    "title": "Bloom",
+    "alt": "Blue glass discs crossing like petals on white",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 900,
+    "src": "https://cdn.21st.dev/assets/mirror/d6/d66539ff49a2ab0efd8e8bf33e5e70ade3be812ac57711ec2ca651d8126eed40.webp"
+  },
+  {
+    "name": "render-red-discs",
+    "title": "Ember",
+    "alt": "Orange discs and stones balanced with clear glass",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 2700,
+    "src": "https://cdn.21st.dev/assets/mirror/4d/4da96820eeef0754647399d60899886cb21a7162e2899b7b763f9d150cba86cc.webp"
+  },
+  {
+    "name": "render-headphones",
+    "title": "Hush",
+    "alt": "Sage headphones floating on a sage background",
+    "caption": "Product render",
+    "width": 1800,
+    "height": 1170,
+    "src": "https://cdn.21st.dev/assets/mirror/d4/d474d70c14252a46474dd15b6e14c68d1df635cd6465b40ae03438cf14518b04.webp"
+  },
+  {
+    "name": "render-ring",
+    "title": "Orbit",
+    "alt": "A violet and blue ring of light on black",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 2400,
+    "src": "https://cdn.21st.dev/assets/mirror/2e/2e04f5439b0d8778bfbf579f6130d0daf032811ce3cb9c1a23e7ffadb3c2fddf.webp"
+  },
+  {
+    "name": "render-waves",
+    "title": "Wave",
+    "alt": "Black and white wavy lines on black",
+    "caption": "Generative pattern",
+    "width": 1800,
+    "height": 3200,
+    "src": "https://cdn.21st.dev/assets/mirror/34/349b4f831469b675e357ef182a787e062023c01f65da7840ef400d1f27f55af4.webp"
+  },
+  {
+    "name": "render-light",
+    "title": "Afterlight",
+    "alt": "A wave of red and blue light on black",
+    "caption": "Light study",
+    "width": 1800,
+    "height": 1108,
+    "src": "https://cdn.21st.dev/assets/mirror/39/3990f65fc20c3055582fd76a34fcadc4d6acdc1aed70e2f98450d220a71ae583.webp"
+  }
+];
+
+/** A gentle entrance: rises and fades in, a beat after `delay` seconds. */
+function Rise({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  return (
+    <div className={className} style={{ animation: `rh-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s both` }}>
+      <style>{`@keyframes rh-rise { from { opacity: 0; transform: translateY(28px); } } @media (prefers-reduced-motion: reduce) { @keyframes rh-rise { from { opacity: 0; } } }`}</style>
+      {children}
+    </div>
+  );
+}
+
+// A mix of colour, light and subject, so neighbouring windows never look alike.
+// Three rows: the layout's two kinds of row, then the first again, each mixing dark and light.
+const picks = [
+  "render-glass",
+  "render-pink-house",
+  "render-chrome",
+  "render-headphones",
+  "render-ring",
+  "render-blue-glass",
+  "render-red-discs",
+  "render-waves",
+  "render-light",
+];
+const library = renders;
+
+function DemoContent(props: Partial<typeof settings> = {}) {
+  const v = { ...settings, ...props };
+  const items = picks.map((name) => {
+    const p = library.find((x) => x.name === name)!;
+    return { src: p.src, alt: p.alt, title: p.title, href: "#" };
+  });
+  return (
+    <main className={`${sans.className} min-h-svh w-full bg-white px-[0.8vw] pb-[40vh] text-[#0a0a0b]`}>
+      <header className="flex min-h-[48svh] items-end px-[3.2vw] pt-[16vh] pb-[8vh]">
+        <Rise>
+          <h1 className="text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.95] font-medium tracking-[-0.035em]">
+            Selected Work. <span className="text-[#6e6e73]">Nine Recent Projects.</span>
+          </h1>
+        </Rise>
+      </header>
+      <WindowGrid items={items} start={Number(v.start)} duration={Number(v.duration)} />
+    </main>
+  );
+}
+
+/** The demo in its own colours, filling the frame. */
+export default function Demo(props: Partial<typeof settings> = {}) {
+  return (
+    <div className="min-h-svh w-full" style={{ background: "#ffffff" }}>
+      <DemoContent {...props} />
+    </div>
+  );
+}
+
+```
+
+Install NPM dependencies:
+```bash
+gsap, @gsap/react
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
