@@ -1,0 +1,590 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+colour-wash.tsx
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+
+export type WashSlide = {
+  src: string;
+  alt: string;
+  /** The giant word behind the photo. Short words fit best. */
+  word: string;
+  title: string;
+  caption?: string;
+  /** The background colour. */
+  colour: string;
+  /** The giant word's colour, also used for the text and controls. Keep it at 4.5:1 against colour or more. */
+  ink?: string;
+};
+
+type Props = {
+  slides: WashSlide[];
+  /** Seconds each slide stays before the next; the line along the bottom fills as it counts. 0 turns autoplay off. */
+  interval?: number;
+  /** How long the change takes, in seconds. */
+  duration?: number;
+  className?: string;
+};
+
+const EASE = "cubic-bezier(0.76, 0, 0.24, 1)";
+
+/**
+ * A full-screen slider where three things change together: the background colour washes across from the side
+ * you're heading, the giant word behind the photo rolls out through a mask as the next rolls in, and the photo
+ * itself swings out one side as the next swings in from the other. The photo leans toward the pointer.
+ */
+export function ColourWash({ slides, interval = 5, duration = 1.1, className = "" }: Props) {
+  const host = useRef<HTMLElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [prev, setPrev] = useState<{ index: number; dir: number } | null>(null);
+  const state = useRef({ index: 0, busy: false, paused: false, timer: null as Animation | null });
+  const goRef = useRef<(to: number) => void>(() => {});
+  const n = slides.length;
+
+  useEffect(() => {
+    slides.forEach((sl) => {
+      const img = new Image();
+      img.src = sl.src;
+      img.decode().catch(() => {});
+    });
+  }, [slides]);
+
+  // The countdown: the line fills from the left over the interval, then the next slide comes.
+  const countdown = useCallback(() => {
+    const s = state.current;
+    const el = line.current;
+    s.timer?.cancel();
+    s.timer = null;
+    if (!el || !interval || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = el.animate({ transform: ["scaleX(0)", "scaleX(1)"], transformOrigin: ["left", "left"] }, { duration: interval * 1000, easing: "linear", fill: "forwards" });
+    if (s.paused) t.pause();
+    t.onfinish = () => goRef.current(s.index + 1);
+    s.timer = t;
+  }, [interval]);
+
+  const go = useCallback(
+    (to: number) => {
+      const s = state.current;
+      if (s.busy || n < 2) return;
+      const next = ((to % n) + n) % n;
+      if (next === s.index) return;
+      const dir = to > s.index ? 1 : -1;
+      s.busy = true;
+      // The filled part of the line drains away to the right rather than snapping back.
+      const t = s.timer;
+      const k = t && interval ? Math.min(1, Number(t.currentTime ?? 0) / (interval * 1000)) : 0;
+      t?.cancel();
+      s.timer = null;
+      if (k > 0) line.current?.animate({ transform: [`scaleX(${k})`, "scaleX(0)"], transformOrigin: ["right", "right"] }, { duration: 600, easing: EASE });
+      const img = new Image();
+      img.src = slides[next].src;
+      img
+        .decode()
+        .catch(() => {})
+        .then(() => {
+          setPrev({ index: s.index, dir });
+          s.index = next;
+          setIndex(next);
+          setTimeout(() => {
+            s.busy = false;
+            countdown();
+          }, duration * 1000 + 150);
+        });
+    },
+    [n, slides, duration, interval, countdown],
+  );
+
+  useEffect(() => {
+    goRef.current = go;
+  });
+
+  // Start the clock, and hold it while the slider is off screen.
+  useEffect(() => {
+    countdown();
+    const el = host.current!;
+    const s = state.current;
+    const io = new IntersectionObserver(([e]) => {
+      s.paused = !e.isIntersecting;
+      if (e.isIntersecting) s.timer?.play();
+      else s.timer?.pause();
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      s.timer?.cancel();
+    };
+  }, [countdown]);
+
+  // Keys, swipes, and the photo leaning softly toward the pointer.
+  useEffect(() => {
+    const el = host.current!;
+    const s = state.current;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const aim = { x: 0, y: 0 };
+    const lean = { x: 0, y: 0 };
+    let raf = 0;
+    let visible = false;
+    // The lean runs a frame loop only while it's catching up with the pointer, and only on screen.
+    let running = false;
+    let then = performance.now();
+    const wake = () => {
+      if (running || !visible || reduced) return;
+      running = true;
+      then = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      wake();
+    });
+    io.observe(el);
+    const tick = () => {
+      const now = performance.now();
+      // The same easing as 0.07 a frame at 60 frames a second, whatever the display's rate.
+      const k = 1 - Math.pow(0.93, Math.min(0.1, (now - then) / 1000) * 60);
+      then = now;
+      if (!visible || !card.current) {
+        running = false;
+        return;
+      }
+      lean.x += (aim.x - lean.x) * k;
+      lean.y += (aim.y - lean.y) * k;
+      if (Math.abs(aim.x - lean.x) + Math.abs(aim.y - lean.y) < 0.002) {
+        lean.x = aim.x;
+        lean.y = aim.y;
+        running = false;
+      } else raf = requestAnimationFrame(tick);
+      card.current.style.transform = `rotateX(${(-lean.y * 8).toFixed(3)}deg) rotateY(${(lean.x * 10).toFixed(3)}deg)`;
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (!el.contains(document.activeElement) && document.activeElement !== document.body) return;
+      if (e.key === "ArrowRight") go(s.index + 1);
+      if (e.key === "ArrowLeft") go(s.index - 1);
+    };
+    let start: { x: number; y: number } | null = null;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const b = el.getBoundingClientRect();
+      aim.x = ((e.clientX - b.left) / b.width) * 2 - 1;
+      aim.y = ((e.clientY - b.top) / b.height) * 2 - 1;
+      wake();
+    };
+    const leave = () => {
+      aim.x = 0;
+      aim.y = 0;
+      wake();
+    };
+    const down = (e: PointerEvent) => (start = (e.target as Element).closest("button") ? null : { x: e.clientX, y: e.clientY });
+    const up = (e: PointerEvent) => {
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - start.y)) go(s.index + (dx < 0 ? 1 : -1));
+      start = null;
+    };
+    window.addEventListener("keydown", onKey);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerup", up);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener("keydown", onKey);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointerup", up);
+    };
+  }, [go]);
+
+  const slide = slides[index];
+  const dir = prev?.dir ?? 1;
+  const ms = duration * 1000;
+  const moving = (name: string, delay = 0) => (prev ? `${name} ${ms}ms ${EASE} ${delay}ms both` : undefined);
+  const word = (i: number, leaving: boolean) => (
+    <div key={leaving ? `out-${i}-${index}` : `in-${i}`} aria-hidden="true" className={`[grid-area:1/1] whitespace-nowrap ${leaving ? "wash-leave" : ""}`} style={{ color: slides[i].ink ?? "#fff" }}>
+      {[...slides[i].word].map((ch, k) => (
+        <span key={k} className="wash-move inline-block" style={{ ["--dir" as string]: dir, animation: moving(leaving ? "wash-down" : "wash-up", k * 45 + (leaving ? 0 : 120)) }}>
+          {ch === " " ? " " : ch}
+        </span>
+      ))}
+    </div>
+  );
+  const photo = (i: number, leaving: boolean) => (
+    <div key={leaving ? `out-${i}-${index}` : `in-${i}`} className={`wash-move absolute inset-0 overflow-hidden rounded-[14px] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.55)] ${leaving ? "wash-leave" : ""}`} style={{ ["--dir" as string]: dir, animation: moving(leaving ? "wash-card-out" : "wash-card-in", leaving ? 0 : 60) }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- swapped by hand */}
+      <img src={slides[i].src} alt={leaving ? "" : slides[i].alt} draggable={false} className="size-full object-cover" />
+    </div>
+  );
+
+  return (
+    <section
+      ref={host}
+      aria-roledescription="carousel"
+      aria-label="Featured work"
+      className={`relative h-svh min-h-[36rem] touch-pan-y overflow-hidden transition-[color] duration-1000 ease-[cubic-bezier(0.76,0,0.24,1)] select-none ${className}`}
+      style={{ color: slide.ink ?? "#fff" }}
+    >
+      {/* The colour: the old one stays underneath while the new one washes across from the side we're heading. */}
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: slides[prev ? prev.index : index].colour }} />
+      <div key={`wash-${index}`} aria-hidden="true" className="wash-move absolute inset-0" style={{ background: slide.colour, animation: moving(dir > 0 ? "wash-from-right" : "wash-from-left") }} />
+
+      {/* The giant word, clipped top and bottom only. On a phone it sits higher, so the photo only overlaps its foot. */}
+      <div className="absolute inset-x-0 top-[31%] grid -translate-y-1/2 justify-items-center py-[0.12em] text-[32vw] sm:top-1/2 sm:text-[clamp(6rem,27vw,26rem)] leading-[0.8] font-semibold tracking-[-0.06em] [clip-path:inset(0_-50vw)]">
+        {prev && prev.index !== index && word(prev.index, true)}
+        {word(index, false)}
+      </div>
+
+      {/* The photo, leaning toward the pointer. */}
+      <div className="absolute top-[54%] left-1/2 w-[52vw] -translate-x-1/2 -translate-y-1/2 sm:top-1/2 sm:-translate-y-[54%] [perspective:1200px] sm:w-[clamp(220px,25vw,380px)]">
+        <div ref={card} className="relative aspect-[4/5] [transform-style:preserve-3d]">
+          {prev && prev.index !== index && photo(prev.index, true)}
+          {photo(index, false)}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-[5vw] bottom-[5vh]">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-[30rem]">
+            <Swap index={index} prev={prev} className="text-[clamp(1.6rem,3vw,2.6rem)] leading-[1] font-semibold tracking-[-0.035em]">
+              {(i) => slides[i].title}
+            </Swap>
+            <Swap index={index} prev={prev} delay={90} className="mt-1 text-[16px] leading-[22px]">
+              {(i) => slides[i].caption ?? ""}
+            </Swap>
+          </div>
+          <div className="pointer-events-auto flex items-center gap-3">
+            {[-1, 1].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => go(index + d)}
+                aria-label={d < 0 ? "Previous slide" : "Next slide"}
+                className="grid size-12 place-items-center rounded-full ring-1 ring-current/35 transition-[background-color,scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-current/15 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              >
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d={d < 0 ? "M11 4 6 9l5 5" : "m7 4 5 5-5 5"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-6 flex items-center gap-4 text-[14px] font-medium tabular-nums">
+          <Swap index={index} prev={prev}>
+            {(i) => String(i + 1).padStart(2, "0")}
+          </Swap>
+          <div aria-hidden="true" className="relative h-px flex-1 bg-current/25">
+            <div ref={line} className="absolute inset-0 origin-left scale-x-0 bg-current" />
+          </div>
+          <span>{String(n).padStart(2, "0")}</span>
+        </div>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        Slide {index + 1} of {n}: {slide.title}
+      </p>
+      <style>{`
+        @keyframes wash-from-right { from { clip-path: ellipse(0% 75% at 100% 50%); } to { clip-path: ellipse(150% 150% at 100% 50%); } }
+        @keyframes wash-from-left { from { clip-path: ellipse(0% 75% at 0% 50%); } to { clip-path: ellipse(150% 150% at 0% 50%); } }
+        @keyframes wash-up { from { transform: translateY(calc(var(--dir) * 170%)); } to { transform: none; } }
+        @keyframes wash-down { from { transform: none; } to { transform: translateY(calc(var(--dir) * -170%)); } }
+        @keyframes wash-card-in { from { transform: translate3d(calc(var(--dir) * (50vw + 120%)), 8vh, 0) rotate(calc(var(--dir) * 16deg)); } to { transform: none; } }
+        @keyframes wash-card-out { from { transform: none; } to { transform: translate3d(calc(var(--dir) * (-50vw - 120%)), 8vh, 0) rotate(calc(var(--dir) * -16deg)); } }
+        @media (prefers-reduced-motion: reduce) { .wash-move { animation: none !important; } .wash-leave { display: none; } }
+      `}</style>
+    </section>
+  );
+}
+
+/** Old and new text in one cell: the old leaves and the new arrives in the direction of travel, clipped top and bottom only. */
+function Swap({ index, prev, delay = 0, className = "", children }: { index: number; prev: { index: number; dir: number } | null; delay?: number; className?: string; children: (i: number) => ReactNode }) {
+  const dir = prev?.dir ?? 1;
+  const part = (i: number, leaving: boolean) => (
+    <span className="inline-block py-[0.15em] [clip-path:inset(0_-0.3em)]">
+      <span
+        className="wash-move inline-block"
+        style={{ ["--dir" as string]: dir, animation: prev ? `${leaving ? "wash-down" : "wash-up"} 1s ${EASE} ${delay + (leaving ? 0 : 120)}ms both` : undefined }}
+      >
+        {children(i)}
+      </span>
+    </span>
+  );
+  return (
+    <div className={`grid ${className}`}>
+      {prev && prev.index !== index && (
+        <div key={`out-${prev.index}-${index}`} aria-hidden="true" className="wash-leave [grid-area:1/1]">
+          {part(prev.index, true)}
+        </div>
+      )}
+      <div key={`in-${index}`} className="[grid-area:1/1]">
+        {part(index, false)}
+      </div>
+    </div>
+  );
+}
+
+export default ColourWash;
+
+
+demo.tsx
+"use client";
+
+import { ColourWash } from "@/components/ui/colour-wash";
+
+const settings = {
+  interval: 5,
+  duration: 1.1
+};
+
+/* The demo's Google Fonts. In a Next.js app, use next/font/google instead. */
+if (typeof document !== "undefined" && !document.getElementById("colour-wash-fonts")) {
+  const style = document.createElement("style");
+  style.id = "colour-wash-fonts";
+  style.textContent = "@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap'); .rh-inter-tight { font-family: 'Inter Tight', sans-serif; }";
+  document.head.appendChild(style);
+}
+
+const bright = [
+  {
+    "name": "orange-sunglasses",
+    "title": "Citrus",
+    "alt": "A person in red sunglasses and a green jacket against orange",
+    "caption": "Editorial, spring issue",
+    "width": 1440,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/3b/3bb078492f3e6b7b2e411adcb66efb67de1d868a71023567df7e49770caf2759.webp"
+  },
+  {
+    "name": "green-dancer",
+    "title": "Green Room",
+    "alt": "A blurred dancer in white against a green backdrop",
+    "caption": "Motion study",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/96/96534974eb49bb0e5a352f251a69da6a4b11a6c691eaa20df96e8c21b665e569.webp"
+  },
+  {
+    "name": "pink-blazer",
+    "title": "Pink Hour",
+    "alt": "A person in a pink blazer against pink",
+    "caption": "Editorial, colour stories",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/3c/3cbe946fb0d67e3ea99ee0c861b1f9a4257f181200234bd461298577e3902b20.webp"
+  },
+  {
+    "name": "yellow-walk",
+    "title": "Procession",
+    "alt": "A figure in a yellow robe walking, caught in a multiple exposure against orange",
+    "caption": "Motion study",
+    "width": 1440,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/0a/0aabcb5a22e5bc67dcb561d7b544bd52d518d3040b2f6a45e348d2c77b7e92a0.webp"
+  },
+  {
+    "name": "red-sky",
+    "title": "High Noon",
+    "alt": "A person in a red outfit against a clear blue sky",
+    "caption": "Editorial, summer issue",
+    "width": 1800,
+    "height": 1221,
+    "src": "https://cdn.21st.dev/assets/mirror/88/8817490ab1af62dc8becfbc2c122b30c678b995f1e1e6fc1011538899d2f64bf.webp"
+  },
+  {
+    "name": "spinning-dress",
+    "title": "Turn",
+    "alt": "A dancer spinning in a swirling, colourful dress",
+    "caption": "Motion study",
+    "width": 1400,
+    "height": 1337,
+    "src": "https://cdn.21st.dev/assets/mirror/76/760a67b082183370900b6f059af09fa02a70e18893162ab7003fafddb6a6b968.webp"
+  },
+  {
+    "name": "magenta-hands",
+    "title": "Peekaboo",
+    "alt": "A person peering through yellow-painted fingers against magenta",
+    "caption": "Editorial, colour stories",
+    "width": 1195,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/5e/5eea8fe53aa88dd9aba2e1cbcce10d5cb3b74462d4bc28d75f714c265cafbabf.webp"
+  },
+  {
+    "name": "orange-dancers",
+    "title": "Heat",
+    "alt": "Blurred dancers moving through orange light",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1169,
+    "src": "https://cdn.21st.dev/assets/mirror/56/568de028f92375c3a70e1ec1a3755c218f95e2a7813d5bd5580195da66bebea6.webp"
+  },
+  {
+    "name": "yellow-jacket",
+    "title": "Yellow",
+    "alt": "A person in a yellow and black jacket in a yellow room",
+    "caption": "Editorial, menswear",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/3e/3e9a39eb7c2d9ec200ae5c009a2556580e4447f25212ee08985792e6626ecb59.webp"
+  },
+  {
+    "name": "stage-dancers",
+    "title": "Encore",
+    "alt": "Dancers on a dark stage dissolving into trails of pink and blue light",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1376,
+    "src": "https://cdn.21st.dev/assets/mirror/a4/a46338d079106c75d677588e79e0c89dd6ed83bb1cef4e891d7d0f90eba522f6.webp"
+  },
+  {
+    "name": "green-dress",
+    "title": "Orchard",
+    "alt": "A person in a green dress holding an apple",
+    "caption": "Editorial, autumn issue",
+    "width": 1350,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/da/da1c0eb311d45b394f85d1629b83535cacb1386044c497a9bc24d83544b7fadb.webp"
+  },
+  {
+    "name": "violet-blur",
+    "title": "Afterglow",
+    "alt": "A blurred figure in violet and orange light",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1199,
+    "src": "https://cdn.21st.dev/assets/mirror/a6/a692ef8f461284b6a292a85bb4c5c284d3cbb7cab8134417e9aeb3f31abf4cee.webp"
+  },
+  {
+    "name": "pink-pair",
+    "title": "Two of Us",
+    "alt": "Two people in pink sleeves, side by side",
+    "caption": "Editorial, colour stories",
+    "width": 1350,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/fc/fc2d20e32a94b933a2ebfb333fbbf1ceddc0a12a59403244dfdf0c1789f385de.webp"
+  },
+  {
+    "name": "neon-crowd",
+    "title": "Night Market",
+    "alt": "A crowd blurred into streaks under neon lights",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1199,
+    "src": "https://cdn.21st.dev/assets/mirror/f7/f7855a5859c4f254cec2a6a8ce3313196276bd1996b50cdb011c137abc5e6774.webp"
+  },
+  {
+    "name": "red-suit",
+    "title": "Red Line",
+    "alt": "A person in a red suit against a dark backdrop",
+    "caption": "Editorial, tailoring",
+    "width": 1201,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/a9/a9a19a4c073cd0d7098c51866a2a1e0f4caf67c042c38c4f47101b2d9e215568.webp"
+  },
+  {
+    "name": "beach-blur",
+    "title": "Tide",
+    "alt": "A blurred figure in a bright swimsuit on a beach",
+    "caption": "Motion study",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/b2/b2ac414c4abb2616d3e6aa5648bfd128dd69032ba412259a0ec170b792f7187f.webp"
+  },
+  {
+    "name": "yellow-blossom",
+    "title": "Bloom",
+    "alt": "A close portrait framed by yellow blossom",
+    "caption": "Editorial, beauty",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/56/5617db928d7b8ef766d82c958d9125b5b4528f7bbd01876b44c12e7a36881f72.webp"
+  },
+  {
+    "name": "hair-flip",
+    "title": "Flip",
+    "alt": "A person tossing their hair, in sunglasses and a pink top",
+    "caption": "Editorial, summer issue",
+    "width": 1800,
+    "height": 1199,
+    "src": "https://cdn.21st.dev/assets/mirror/01/01896b2343d03e64c0525b155db049eb63dbba24bafb214b6dee6252b5965086.webp"
+  },
+  {
+    "name": "blue-suit",
+    "title": "Blue Note",
+    "alt": "A person in a blue suit sitting on white sheets against teal",
+    "caption": "Editorial, tailoring",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/b2/b20736eb1c9511339d0a6dd78b1688b28479e964e741044a08c3dfa5aa7a7cb9.webp"
+  },
+  {
+    "name": "orange-chair",
+    "title": "Sit Still",
+    "alt": "A person sitting on a wooden chair against orange",
+    "caption": "Editorial, menswear",
+    "width": 1201,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/57/5790842cde5e70321f83073b8ef3e199e7024456bbe26308f241794c8360b10c.webp"
+  }
+];
+
+const type = { className: "rh-inter-tight", style: { fontFamily: "'Inter Tight', sans-serif" } };
+
+const shot = (name: string) => bright.find((p) => p.name === name)!;
+const slides = [
+  { ...shot("orange-sunglasses"), word: "Zest", colour: "#f2933a", ink: "#5b2a0c" },
+  { ...shot("pink-blazer"), word: "Blush", colour: "#d9a6b6", ink: "#6c2c44" },
+  { ...shot("yellow-jacket"), word: "Sunny", colour: "#e8d37f", ink: "#5e4b0c" },
+  { ...shot("blue-suit"), word: "Deep", colour: "#1e7680", ink: "#eefaf9" },
+  { ...shot("magenta-hands"), word: "Plum", colour: "#8a3d9b", ink: "#f2cdf5" },
+];
+
+function DemoContent(props: Partial<typeof settings> = {}) {
+  const v = { ...settings, ...props };
+  return (
+    <main className={type.className}>
+      <ColourWash slides={slides} interval={Number(v.interval)} duration={Number(v.duration)} />
+    </main>
+  );
+}
+
+/** The demo in its own colours, filling the frame. */
+export default function Demo(props: Partial<typeof settings> = {}) {
+  return (
+    <div className="min-h-svh w-full" style={{ background: "#f2933a" }}>
+      <DemoContent {...props} />
+    </div>
+  );
+}
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
