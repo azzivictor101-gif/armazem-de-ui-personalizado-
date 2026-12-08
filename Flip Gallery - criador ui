@@ -1,0 +1,434 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+flip-gallery.tsx
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { Flip } from "gsap/Flip";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+gsap.registerPlugin(Flip, useGSAP);
+
+export type FlipItem = { src: string; alt: string; title: string; note?: string };
+
+type Props = {
+  items: FlipItem[];
+  /** Seconds each picture stays before the gallery moves on by itself. 0 turns autoplay off. */
+  interval?: number;
+  /** How long the swap takes, in seconds. */
+  duration?: number;
+  className?: string;
+};
+
+const RING = 2 * Math.PI * 15; // the autoplay ring's circumference (radius 15 in a 36 box)
+
+/**
+ * A product gallery: one large viewer beside big thumbnails of every other picture, no slot ever empty. Picking a
+ * thumbnail (or Next, Prev, or the autoplay) swaps the two with GSAP Flip: the picture in the viewer shrinks into the
+ * slot the chosen one leaves, while the chosen one grows into the viewer, both at once, each frame resizing around
+ * its picture so the crop stays clean in flight. The title, a line and the count sit inside the viewer with Prev, Next
+ * and a ring that fills as the autoplay counts down; it waits while you hover or focus it, or while it's off screen.
+ *
+ * Every picture lives in one layer over the layout for good, never rebuilt, and Flip.fit flies it onto whichever
+ * place it belongs in, so nothing reloads or blanks mid-swap.
+ */
+export function FlipGallery({ items, interval = 4.5, duration = 0.9, className = "" }: Props) {
+  const root = useRef<HTMLElement>(null);
+  const ring = useRef<SVGCircleElement>(null);
+  const caption = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const count = items.length;
+  // Which picture is in the viewer, and which picture sits in each thumbnail slot.
+  const [view, setView] = useState({ active: 0, slots: items.map((_, i) => i).slice(1) });
+  // The picture the caption is showing: it changes halfway through the caption's own out-and-in, not at once.
+  const [label, setLabel] = useState(0);
+  const words = useRef<gsap.core.Timeline | null>(null);
+  const placed = useRef(view); // what the layer was last fitted for
+  const { active, slots } = view;
+
+  const placeOf = (i: number, v: typeof view) => root.current!.querySelector<HTMLElement>(i === v.active ? "[data-viewer]" : `[data-slot="${v.slots.indexOf(i)}"]`)!;
+  const frames = () => gsap.utils.toArray<HTMLElement>("[data-frame]", root.current);
+
+  // Put every picture straight onto its place (first paint, resizes).
+  const settle = useCallback(() => {
+    if (!root.current) return;
+    frames().forEach((f, i) => Flip.fit(f, placeOf(i, placed.current), { scale: false }));
+  }, []);
+  useEffect(() => {
+    settle();
+    const ro = new ResizeObserver(settle);
+    ro.observe(root.current!);
+    return () => ro.disconnect();
+  }, [settle]);
+
+  // Show a picture: it trades places with the one in the viewer.
+  const show = useCallback(
+    (target: number) => {
+      const to = ((target % count) + count) % count;
+      if (to === active || busy.current) return;
+      setView((v) => ({ active: to, slots: v.slots.map((s) => (s === to ? v.active : s)) }));
+    },
+    [active, count],
+  );
+
+  // The swap: the old picture flies into the slot the chosen one left, the chosen one into the viewer, on top.
+  useEffect(() => {
+    if (!root.current || placed.current.active === view.active) return;
+    const from = placed.current.active;
+    placed.current = view;
+    const fs = frames();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No flight to wait for: the caption changes straight away.
+      queueMicrotask(() => setLabel(view.active));
+      settle();
+      return;
+    }
+    busy.current = true;
+    gsap.set(fs[view.active], { zIndex: 3 });
+    gsap.set(fs[from], { zIndex: 2 });
+    Flip.fit(fs[from], placeOf(from, view), { scale: false, duration, ease: "power3.inOut" });
+    Flip.fit(fs[view.active], placeOf(view.active, view), {
+      scale: false,
+      duration,
+      ease: "power3.inOut",
+      onComplete: () => {
+        busy.current = false;
+        gsap.set(fs, { zIndex: 1 });
+      },
+    });
+    // The caption: the old words slide up and out, the text changes, the new words rise in. A new change cancels
+    // whatever the last one was doing and starts from where the words are, so quick changes never stack or flicker.
+    const lines = caption.current ? Array.from(caption.current.children) : [];
+    words.current?.kill();
+    words.current = gsap
+      .timeline()
+      .to(lines, { yPercent: -50, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 })
+      .add(() => setLabel(view.active))
+      .fromTo(lines, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.06, immediateRender: false }, "+=0.15");
+  }, [view, duration, settle]);
+
+  // Autoplay: the ring fills over the interval, then the next picture comes in. Hovering or focusing the gallery, or
+  // the gallery leaving the screen, pauses it where it is.
+  const timer = useRef<gsap.core.Tween | null>(null);
+  const paused = useRef({ hover: false, away: false });
+  const started = useRef(false);
+  useGSAP(
+    () => {
+      if (!ring.current) return;
+      if (!interval || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.set(ring.current, { strokeDashoffset: RING });
+        return;
+      }
+      timer.current = gsap.fromTo(ring.current, { strokeDashoffset: RING }, { strokeDashoffset: 0, duration: interval, ease: "none", delay: started.current ? duration * 0.6 : 0, onComplete: () => show(active + 1) });
+      started.current = true;
+      if (paused.current.hover || paused.current.away) timer.current.pause();
+      return () => {
+        timer.current?.kill();
+      };
+    },
+    { dependencies: [active, interval, show], revertOnUpdate: true },
+  );
+  const hold = () => {
+    const p = paused.current;
+    if (p.hover || p.away) timer.current?.pause();
+    else timer.current?.resume();
+  };
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      paused.current.away = !e.isIntersecting;
+      hold();
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // A hovered thumbnail's picture eases in a touch.
+  const nudge = (slot: number, on: boolean) => {
+    const img = frames()[slots[slot]]?.firstElementChild;
+    if (img) gsap.to(img, { scale: on ? 1.06 : 1, duration: 0.7, ease: "power3.out" });
+  };
+
+  const it = items[label];
+  const pad = (v: number) => String(v).padStart(2, "0");
+  const ctrl = "transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+
+  return (
+    <section
+      ref={root}
+      aria-roledescription="carousel"
+      aria-label="Product gallery"
+      onPointerEnter={() => ((paused.current.hover = true), hold())}
+      onPointerLeave={() => ((paused.current.hover = false), hold())}
+      onFocus={() => ((paused.current.hover = true), hold())}
+      onBlur={() => ((paused.current.hover = false), hold())}
+      className={`relative grid gap-3 lg:grid-cols-[minmax(0,1fr)_calc(70svh_*_0.725_+_1.2vw)] lg:gap-0 ${className}`}
+    >
+      {/* The viewer's place: as tall as the gallery on desktops. The picture on show is fitted over it; the caption
+          and the controls sit inside it, over a soft fade. */}
+      <div data-viewer className="relative aspect-[4/5] w-full bg-[#e9e9ec] sm:aspect-[4/3] lg:aspect-auto lg:h-[70svh]">
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-[linear-gradient(to_top,rgb(0_0_0/0.55),rgb(0_0_0/0)_45%)] p-[clamp(16px,2vw,28px)] text-white">
+          <div className="flex items-end justify-between gap-6">
+            <div ref={caption} className="min-w-0 overflow-hidden">
+              <p className="text-[clamp(1.5rem,2.6vw,2.5rem)] leading-[1.02] font-medium tracking-[-0.03em]">{it.title}</p>
+              {it.note && <p className="mt-1.5 text-[14px] leading-5 text-white/75">{it.note}</p>}
+            </div>
+            <div className="pointer-events-auto flex shrink-0 items-center gap-4 text-[14px] leading-5">
+              <button type="button" onClick={() => show(active - 1)} className={`${ctrl} lg:hidden`}>
+                Prev
+              </button>
+              {/* The autoplay ring, with the count inside. */}
+              <div className="relative grid size-11 place-items-center">
+                <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
+                  <circle ref={ring} cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING} />
+                </svg>
+                <span className="text-[12px] tabular-nums" aria-hidden="true">
+                  {pad(active + 1)}
+                </span>
+              </div>
+              <button type="button" onClick={() => show(active + 1)} className={`${ctrl} lg:hidden`}>
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right of the image: the gap holds Prev and Next side by side at the foot of the grid, then a single column of
+          four 4:3 thumbnails filling the image's height. Below 1024px, just a row of square thumbnails. */}
+      <div className="lg:flex lg:h-[70svh]">
+        <div className="hidden flex-1 items-end justify-center gap-6 text-[14px] leading-5 lg:flex">
+          <button type="button" onClick={() => show(active - 1)} className="transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+            Prev
+          </button>
+          <button type="button" onClick={() => show(active + 1)} className="transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+            Next
+          </button>
+        </div>
+        <ul className="grid grid-cols-4 gap-2 lg:h-full lg:w-[calc((70svh_-_2.4vw)/4*4/3*1.1)] lg:shrink-0 lg:grid-cols-1 lg:grid-rows-4 lg:gap-[0.8vw]">
+          {slots.map((i, k) => (
+            <li key={k} className="lg:min-h-0">
+              <button
+                type="button"
+                data-slot={k}
+                onClick={() => show(i)}
+                onPointerEnter={() => nudge(k, true)}
+                onPointerLeave={() => nudge(k, false)}
+                aria-label={`Show ${items[i].title}`}
+                className="relative block aspect-square w-full bg-[#e9e9ec] outline-offset-2 focus-visible:outline-2 focus-visible:outline-current lg:aspect-auto lg:h-full"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* The pictures, each fitted over its place and flown between them. They never rebuild, so nothing reloads. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {items.map((t, i) => (
+          <div key={t.src + i} data-frame className="absolute top-0 left-0 z-[1] overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element -- any source */}
+            <img src={t.src} alt="" className="size-full object-cover" />
+          </div>
+        ))}
+      </div>
+      {/* The picture on show, for screen readers. */}
+      <p className="sr-only" aria-live="polite">
+        {items[active].title}, {active + 1} of {count}. {items[active].alt}
+      </p>
+    </section>
+  );
+}
+
+export default FlipGallery;
+
+
+demo.tsx
+"use client";
+
+import type { ReactNode } from "react";
+
+import { FlipGallery } from "@/components/ui/flip-gallery";
+
+const settings = {
+  interval: 4.5
+};
+
+/* The demo's Google Fonts. In a Next.js app, use next/font/google instead. */
+if (typeof document !== "undefined" && !document.getElementById("flip-gallery-fonts")) {
+  const style = document.createElement("style");
+  style.id = "flip-gallery-fonts";
+  style.textContent = "@import url('https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap'); .rh-host-grotesk { font-family: 'Host Grotesk', sans-serif; }";
+  document.head.appendChild(style);
+}
+
+const sans = { className: "rh-host-grotesk", style: { fontFamily: "'Host Grotesk', sans-serif" } };
+
+const renders = [
+  {
+    "name": "render-glass",
+    "title": "Prism",
+    "alt": "Two iridescent glass shapes floating on black",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 2250,
+    "src": "https://cdn.21st.dev/assets/mirror/b4/b4ad57085f2dd16120f6db90e0e09f7e26d078309889fa85ef08d329bcf574c0.webp"
+  },
+  {
+    "name": "render-pink-house",
+    "title": "Casa Rosa",
+    "alt": "A pink building with a yellow door, steps and a yellow tree",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 1013,
+    "src": "https://cdn.21st.dev/assets/mirror/ce/ceade36a25b69a492f1dc2db2878c17c95cc9d803fafdb50ec346686ba661dbe.webp"
+  },
+  {
+    "name": "render-chrome",
+    "title": "Loop",
+    "alt": "Chrome loops twisting on black",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 1013,
+    "src": "https://cdn.21st.dev/assets/mirror/7f/7f4928eee8092a0e66dcb5480f8b5d34e85b76fb7da6d163998e0bd8831e5e74.webp"
+  },
+  {
+    "name": "render-blue-glass",
+    "title": "Bloom",
+    "alt": "Blue glass discs crossing like petals on white",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 900,
+    "src": "https://cdn.21st.dev/assets/mirror/d6/d66539ff49a2ab0efd8e8bf33e5e70ade3be812ac57711ec2ca651d8126eed40.webp"
+  },
+  {
+    "name": "render-red-discs",
+    "title": "Ember",
+    "alt": "Orange discs and stones balanced with clear glass",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 2700,
+    "src": "https://cdn.21st.dev/assets/mirror/4d/4da96820eeef0754647399d60899886cb21a7162e2899b7b763f9d150cba86cc.webp"
+  },
+  {
+    "name": "render-headphones",
+    "title": "Hush",
+    "alt": "Sage headphones floating on a sage background",
+    "caption": "Product render",
+    "width": 1800,
+    "height": 1170,
+    "src": "https://cdn.21st.dev/assets/mirror/d4/d474d70c14252a46474dd15b6e14c68d1df635cd6465b40ae03438cf14518b04.webp"
+  },
+  {
+    "name": "render-ring",
+    "title": "Orbit",
+    "alt": "A violet and blue ring of light on black",
+    "caption": "3D render",
+    "width": 1800,
+    "height": 2400,
+    "src": "https://cdn.21st.dev/assets/mirror/2e/2e04f5439b0d8778bfbf579f6130d0daf032811ce3cb9c1a23e7ffadb3c2fddf.webp"
+  },
+  {
+    "name": "render-waves",
+    "title": "Wave",
+    "alt": "Black and white wavy lines on black",
+    "caption": "Generative pattern",
+    "width": 1800,
+    "height": 3200,
+    "src": "https://cdn.21st.dev/assets/mirror/34/349b4f831469b675e357ef182a787e062023c01f65da7840ef400d1f27f55af4.webp"
+  },
+  {
+    "name": "render-light",
+    "title": "Afterlight",
+    "alt": "A wave of red and blue light on black",
+    "caption": "Light study",
+    "width": 1800,
+    "height": 1108,
+    "src": "https://cdn.21st.dev/assets/mirror/39/3990f65fc20c3055582fd76a34fcadc4d6acdc1aed70e2f98450d220a71ae583.webp"
+  }
+];
+
+/** A gentle entrance: rises and fades in, a beat after `delay` seconds. */
+function Rise({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  return (
+    <div className={className} style={{ animation: `rh-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s both` }}>
+      <style>{`@keyframes rh-rise { from { opacity: 0; transform: translateY(28px); } } @media (prefers-reduced-motion: reduce) { @keyframes rh-rise { from { opacity: 0; } } }`}</style>
+      {children}
+    </div>
+  );
+}
+
+// Five objects, each with a line about it, so the gallery reads as a product range.
+const picks: [string, string][] = [
+  ["render-headphones", "Over-ear, sage. Forty hours on a charge."],
+  ["render-ring", "A ring of light for the desk."],
+  ["render-glass", "Two pieces of iridescent glass."],
+  ["render-chrome", "A chrome loop, cast in one piece."],
+  ["render-blue-glass", "Blue glass discs, stacked like petals."],
+];
+
+function DemoContent(props: Partial<typeof settings> = {}) {
+  const v = { ...settings, ...props };
+  const items = picks.map(([name, note]) => {
+    const p = renders.find((x) => x.name === name)!;
+    return { src: p.src, alt: p.alt, title: p.title, note };
+  });
+  return (
+    <main className={`${sans.className} min-h-svh w-full bg-[#F5F5F7] px-[4vw] py-[7svh] text-[#111111]`}>
+      <Rise>
+        <h1 className="mb-[4svh] text-[clamp(2rem,4.2vw,4rem)] leading-[0.95] font-medium tracking-[-0.04em]">
+          The Collection. <span className="text-[#111111]/45">Five Objects.</span>
+        </h1>
+      </Rise>
+      <Rise delay={0.1}>
+        <FlipGallery items={items} interval={Number(v.interval)} />
+      </Rise>
+    </main>
+  );
+}
+
+/** The demo in its own colours, filling the frame. */
+export default function Demo(props: Partial<typeof settings> = {}) {
+  return (
+    <div className="min-h-svh w-full" style={{ background: "#F5F5F7" }}>
+      <DemoContent {...props} />
+    </div>
+  );
+}
+
+```
+
+Install NPM dependencies:
+```bash
+gsap, @gsap/react
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
