@@ -1,0 +1,4590 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+terracotta-cinnabar-horizon.tsx
+"use client";
+
+import React, { useEffect, useRef } from "react";
+
+export interface ShaderGradientWebGLProps {
+  /**
+   * @title Component Preset (Best 4 In-Built Presets)
+   * @description Select one of the 4 curated In-Built Component presets: preset1 (Default), preset2 (8-Bit Matrix), preset3 (FM Stipple), preset4 (Chroma Offset)
+   * @section Component Presets
+   * @default "preset1"
+   */
+  preset?: 'preset1' | 'preset2' | 'preset3' | 'preset4';
+  /**
+   * @title Paused
+   * @description Freeze animation playback at the current frame
+   * @section Motion & Playback
+   * @default false
+   */
+  paused?: boolean;
+  /**
+   * @title Palette Color 1
+   * @description Palette Color 1 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#1a0a0c"
+   */
+  color1?: string;
+  /**
+   * @title Palette Color 2
+   * @description Palette Color 2 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#761c18"
+   */
+  color2?: string;
+  /**
+   * @title Palette Color 3
+   * @description Palette Color 3 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#c6402a"
+   */
+  color3?: string;
+  /**
+   * @title Palette Color 4
+   * @description Palette Color 4 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#f68a44"
+   */
+  color4?: string;
+  /**
+   * @title Palette Color 5
+   * @description Palette Color 5 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#ffe2b8"
+   */
+  color5?: string;
+  /**
+   * @title colorCount (Active Palette Stops)
+   * @description colorCount (Active Palette Stops) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 1
+   * @max 7
+   * @step 1
+   * @default 5
+   */
+  colorCount?: number;
+  /**
+   * @title colorBack (Stipple Matrix Backdrop)
+   * @description colorBack (Stipple Matrix Backdrop) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @control color
+   * @default "#1a0a0c"
+   */
+  colorBack?: string;
+  /**
+   * @title bandFrequency (Stepped Gradient Folds)
+   * @description bandFrequency (Stepped Gradient Folds) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.4
+   * @max 6
+   * @step 0.05
+   * @default 1.53
+   */
+  waveFreq?: number;
+  /**
+   * @title waveDepth (Dithered Ribbon Swell)
+   * @description waveDepth (Dithered Ribbon Swell) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.1
+   * @max 3
+   * @step 0.02
+   * @default 1
+   */
+  waveAmplitude?: number;
+  /**
+   * @title ditherPitch (Bayer / FM Stipple Scale)
+   * @description ditherPitch (Bayer / FM Stipple Scale) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 3
+   * @step 0.05
+   * @default 1
+   */
+  pleatHarmonics?: number;
+  /**
+   * @title quantizeSteps (Posterize / Threshold Crispness)
+   * @description quantizeSteps (Posterize / Threshold Crispness) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.3
+   * @max 3
+   * @step 0.05
+   * @default 1
+   */
+  ridgeSharpness?: number;
+  /**
+   * @title noiseWarp (Stochastic Dither Drift)
+   * @description noiseWarp (Stochastic Dither Drift) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.05
+   * @max 2
+   * @step 0.02
+   * @default 0.67
+   */
+  turbAmp?: number;
+  /**
+   * @title swirl (Vortex Dither Twist)
+   * @description swirl (Vortex Dither Twist) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 4
+   * @step 0.05
+   * @default 0.5
+   */
+  warp?: number;
+  /**
+   * @title spreadWidth (Transition Band Span)
+   * @description spreadWidth (Transition Band Span) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.2
+   * @max 2.5
+   * @step 0.02
+   * @default 1
+   */
+  bevelWidth?: number;
+  /**
+   * @title phosphorGain (Stipple Highlight Boost)
+   * @description phosphorGain (Stipple Highlight Boost) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 2
+   * @step 0.02
+   * @default 0.84
+   */
+  silkSheen?: number;
+  /**
+   * @title inkBleed (Halftone Edge Softness)
+   * @description inkBleed (Halftone Edge Softness) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 2
+   * @step 0.02
+   * @default 0.65
+   */
+  causticRim?: number;
+  /**
+   * @title rgbOffset (Chromatic Dither Registration)
+   * @description rgbOffset (Chromatic Dither Registration) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0
+   */
+  dispersion?: number;
+  /**
+   * @title edges (Quantized Band Wireframe)
+   * @description edges (Quantized Band Wireframe) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @default false
+   */
+  edges?: boolean;
+  /**
+   * @title Grain (Subtle Tactile Texture)
+   * @description Grain (Subtle Tactile Texture) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @default true
+   */
+  grainEnabled?: boolean;
+  /**
+   * @title Grain Amount (Fine Grain Mix)
+   * @description Grain Amount (Fine Grain Mix) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0.28
+   */
+  grainAmount?: number;
+  /**
+   * @title speed (Animation Velocity)
+   * @description speed (Animation Velocity) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0
+   * @max 3
+   * @step 0.02
+   * @default 0.78
+   */
+  speed?: number;
+  /**
+   * @title frame / seed (Phase Seed)
+   * @description frame / seed (Phase Seed) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0
+   * @max 2000
+   * @step 1
+   * @default 3519
+   */
+  seed?: number;
+  /**
+   * @title scale (Overall Zoom Level)
+   * @description scale (Overall Zoom Level) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0.25
+   * @max 3
+   * @step 0.02
+   * @default 0.99
+   */
+  scale?: number;
+  /**
+   * @title rotation (Canvas Rotation °)
+   * @description rotation (Canvas Rotation °) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0
+   * @max 360
+   * @step 1
+   * @default 0
+   */
+  rotation?: number;
+  /**
+   * @title angle (Flow Incidence Angle °)
+   * @description angle (Flow Incidence Angle °) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -180
+   * @max 180
+   * @step 1
+   * @default -2
+   */
+  waveAngle?: number;
+  /**
+   * @title offsetX (Horizontal Center Shift)
+   * @description offsetX (Horizontal Center Shift) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  offsetX?: number;
+  /**
+   * @title offsetY (Vertical Center Shift)
+   * @description offsetY (Vertical Center Shift) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  offsetY?: number;
+  /**
+   * @title originY (Horizon / Focal Bias Y)
+   * @description originY (Horizon / Focal Bias Y) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -0.8
+   * @max 0.8
+   * @step 0.02
+   * @default -0.18
+   */
+  distBias?: number;
+  /**
+   * @title originX (Focal Center Bias X)
+   * @description originX (Focal Center Bias X) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -0.8
+   * @max 0.8
+   * @step 0.02
+   * @default 0
+   */
+  centerBiasX?: number;
+  /**
+   * @title aspectRatio (Anamorphic Stretch X/Y)
+   * @description aspectRatio (Anamorphic Stretch X/Y) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0.4
+   * @max 2.2
+   * @step 0.02
+   * @default 1
+   */
+  aspectStretch?: number;
+  /**
+   * @title density (Spatial Packing Density)
+   * @description density (Spatial Packing Density) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.2
+   * @max 4
+   * @step 0.01
+   * @default 1.6
+   */
+  density?: number;
+  /**
+   * @title waveX (Longitudinal Frequency X)
+   * @description waveX (Longitudinal Frequency X) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.2
+   * @max 5
+   * @step 0.05
+   * @default 1
+   */
+  waveFreqX?: number;
+  /**
+   * @title waveY (Transverse Frequency Y)
+   * @description waveY (Transverse Frequency Y) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.2
+   * @max 5
+   * @step 0.05
+   * @default 1
+   */
+  waveFreqY?: number;
+  /**
+   * @title spineCurve (S-Curve Spine Arch)
+   * @description spineCurve (S-Curve Spine Arch) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 2.5
+   * @step 0.02
+   * @default 1
+   */
+  fluteCurve?: number;
+  /**
+   * @title angle1 (Primary Perspective Skew)
+   * @description angle1 (Primary Perspective Skew) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  angle1?: number;
+  /**
+   * @title angle2 (Secondary Transverse Skew)
+   * @description angle2 (Secondary Transverse Skew) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  angle2?: number;
+  /**
+   * @title length (Envelope Span & Reach)
+   * @description length (Envelope Span & Reach) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.1
+   * @max 3
+   * @step 0.01
+   * @default 1.1
+   */
+  length?: number;
+  /**
+   * @title blur (Optical Softness & Diffusion)
+   * @description blur (Optical Softness & Diffusion) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  blur?: number;
+  /**
+   * @title fadeIn (Leading Envelope Taper)
+   * @description fadeIn (Leading Envelope Taper) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 1
+   */
+  fadeIn?: number;
+  /**
+   * @title fadeOut (Trailing Falloff Roll)
+   * @description fadeOut (Trailing Falloff Roll) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0.3
+   */
+  fadeOut?: number;
+  /**
+   * @title gradient (Backdrop Color Blend)
+   * @description gradient (Backdrop Color Blend) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  gradient?: number;
+  /**
+   * @title noiseScale (Turbulence Spatial Frequency)
+   * @description noiseScale (Turbulence Spatial Frequency) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 0.2
+   * @max 4
+   * @step 0.05
+   * @default 1
+   */
+  turbFreq?: number;
+  /**
+   * @title noiseIterations (Fractal Harmonic Octaves)
+   * @description noiseIterations (Fractal Harmonic Octaves) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 1
+   * @max 8
+   * @step 1
+   * @default 4
+   */
+  turbIter?: number;
+  /**
+   * @title shadows (Obsidian Valley Trench Depth)
+   * @description shadows (Obsidian Valley Trench Depth) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.25
+   */
+  valleyDepth?: number;
+  /**
+   * @title innerGlow (Subsurface Core Radiance)
+   * @description innerGlow (Subsurface Core Radiance) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 0
+   * @max 2
+   * @step 0.02
+   * @default 0.35
+   */
+  innerGlow?: number;
+  /**
+   * @title topologyMode (Shader Topology Engine)
+   * @description topologyMode (Shader Topology Engine) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @default 22
+   */
+  loop?: number;
+  /**
+   * @title mousePush (Interactive Cursor Force)
+   * @description mousePush (Interactive Cursor Force) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0
+   * @max 2
+   * @step 0.05
+   * @default 0.75
+   */
+  mousePush?: number;
+  /**
+   * @title mouseRadius (Interactive Cursor Radius)
+   * @description mouseRadius (Interactive Cursor Radius) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.1
+   * @max 1.5
+   * @step 0.05
+   * @default 0.65
+   */
+  mouseRadius?: number;
+  /**
+   * @title contrast (Native Oklab Contrast)
+   * @description contrast (Native Oklab Contrast) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.5
+   * @max 2
+   * @step 0.02
+   * @default 1.15
+   */
+  contrast?: number;
+  /**
+   * @title saturation (Native Chroma Saturation)
+   * @description saturation (Native Chroma Saturation) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.2
+   * @max 2.2
+   * @step 0.02
+   * @default 1.22
+   */
+  saturation?: number;
+  /**
+   * @title exposure (Native Luminous Exposure)
+   * @description exposure (Native Luminous Exposure) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.4
+   * @max 2
+   * @step 0.02
+   * @default 1.08
+   */
+  exposure?: number;
+  /**
+   * @title Enable juas.dev Studio Props
+   * @description Enable juas.dev Studio Props (juas.dev · Master Switch)
+   * @section juas.dev · Master Switch
+   * @default false
+   */
+  juasEnabled?: boolean;
+  /**
+   * @title juas.dev · Time Velocity Multiplier
+   * @description juas.dev · Time Velocity Multiplier (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min 0
+   * @max 3
+   * @step 0.05
+   * @default 1
+   */
+  juasTimeSpeed?: number;
+  /**
+   * @title juas.dev · Phase Scrub Offset
+   * @description juas.dev · Phase Scrub Offset (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min 0
+   * @max 60
+   * @step 0.25
+   * @default 0
+   */
+  juasTimeOffset?: number;
+  /**
+   * @title juas.dev · Camera Lens Zoom
+   * @description juas.dev · Camera Lens Zoom (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min 0.35
+   * @max 3
+   * @step 0.02
+   * @default 1
+   */
+  juasZoom?: number;
+  /**
+   * @title juas.dev · Canvas Rotation (°)
+   * @description juas.dev · Canvas Rotation (°) (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min -180
+   * @max 180
+   * @step 1
+   * @default 0
+   */
+  juasRotate?: number;
+  /**
+   * @title juas.dev · Camera Pan X
+   * @description juas.dev · Camera Pan X (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min -1
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPanX?: number;
+  /**
+   * @title juas.dev · Camera Pan Y
+   * @description juas.dev · Camera Pan Y (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min -1
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPanY?: number;
+  /**
+   * @title juas.dev · Kaleidoscope Mirror Slices
+   * @description juas.dev · Kaleidoscope Mirror Slices (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 12
+   * @step 1
+   * @default 0
+   */
+  juasKaleido?: number;
+  /**
+   * @title juas.dev · Polar Tunnel Projection
+   * @description juas.dev · Polar Tunnel Projection (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPolarWrap?: number;
+  /**
+   * @title juas.dev · Shockwave Ripple Depth
+   * @description juas.dev · Shockwave Ripple Depth (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasRippleAmp?: number;
+  /**
+   * @title juas.dev · Shockwave Ripple Frequency
+   * @description juas.dev · Shockwave Ripple Frequency (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 1
+   * @max 20
+   * @step 0.25
+   * @default 6
+   */
+  juasRippleFreq?: number;
+  /**
+   * @title juas.dev · Mosaic Pixelation Grid
+   * @description juas.dev · Mosaic Pixelation Grid (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPixelate?: number;
+  /**
+   * @title juas.dev · Scanline Glitch Slice
+   * @description juas.dev · Scanline Glitch Slice (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasGlitch?: number;
+  /**
+   * @title juas.dev · Prism RGB Aberration
+   * @description juas.dev · Prism RGB Aberration (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.22
+   */
+  juasChromaSplit?: number;
+  /**
+   * @title juas.dev · Tactile Halftone Matrix
+   * @description juas.dev · Tactile Halftone Matrix (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasHalftone?: number;
+  /**
+   * @title juas.dev · Halftone Cell Pitch (px)
+   * @description juas.dev · Halftone Cell Pitch (px) (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 2
+   * @max 10
+   * @step 0.25
+   * @default 3.5
+   */
+  juasHalftonePitch?: number;
+  /**
+   * @title juas.dev · CRT Phosphor Scanlines
+   * @description juas.dev · CRT Phosphor Scanlines (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasScanlines?: number;
+  /**
+   * @title juas.dev · 35mm Silver Film Grain
+   * @description juas.dev · 35mm Silver Film Grain (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0.14
+   */
+  juasGrain?: number;
+  /**
+   * @title juas.dev · Optical Lens Vignette
+   * @description juas.dev · Optical Lens Vignette (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.28
+   */
+  juasVignette?: number;
+  /**
+   * @title juas.dev · Anamorphic Highlight Bloom
+   * @description juas.dev · Anamorphic Highlight Bloom (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.25
+   */
+  juasBloom?: number;
+  /**
+   * @title juas.dev · Oklch Hue Shift (°)
+   * @description juas.dev · Oklch Hue Shift (°) (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min -180
+   * @max 180
+   * @step 1
+   * @default 0
+   */
+  juasHueShift?: number;
+  /**
+   * @title juas.dev · Selective Chroma Vibrance
+   * @description juas.dev · Selective Chroma Vibrance (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0
+   * @max 2.5
+   * @step 0.02
+   * @default 1.12
+   */
+  juasVibrance?: number;
+  /**
+   * @title juas.dev · Midtone Gamma Curve
+   * @description juas.dev · Midtone Gamma Curve (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0.4
+   * @max 2.2
+   * @step 0.02
+   * @default 1
+   */
+  juasGamma?: number;
+  /**
+   * @title juas.dev · Tonal Posterize Steps
+   * @description juas.dev · Tonal Posterize Steps (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0
+   * @max 32
+   * @step 1
+   * @default 0
+   */
+  juasPosterize?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+const VERTEX_SHADER = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 a_position;
+out vec2 v_uv;
+void main() {
+  v_uv = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}
+`;
+
+const FRAGMENT_SHADER = "#version 300 es
+precision highp float;
+precision highp int;
+#define LOCKED_MODE 22
+
+in vec2 v_uv;
+out vec4 fragColor;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform float u_deltaTime;
+uniform float u_pixelRatio;
+uniform vec4 u_mousePosition;
+uniform float u_mouseHover;
+
+uniform sampler2D u_push_buffer;
+
+// Shared Palette & Seed Uniforms
+uniform vec4 u_colors[8];
+uniform int u_colors_length;
+uniform float u_seed;
+uniform float u_speed;
+
+// Orbs / Rings & Louvre / Bands Uniforms
+uniform float u_ephemeralAmp;
+uniform float u_lensScale;
+uniform float u_edgeDisp;
+uniform float u_causticRim;
+uniform float u_orbHarmonics;
+uniform float u_ringSpacing;
+uniform float u_ringRadius;
+uniform float u_ringWarpStrength;
+uniform float u_ringDispersion;
+uniform float u_lensSpacingX;
+uniform float u_lensSpacingY;
+uniform float u_bandAngle;
+uniform float u_fluteCurve;
+uniform float u_lensRadius;
+uniform float u_dispersionStrength;
+
+// Aurora Ribbon / Gradient Wave Uniforms
+uniform float u_waveSpeed;
+uniform float u_waveFreqX;
+uniform float u_waveFreqY;
+uniform float u_waveAngle;
+uniform float u_waveAmplitude;
+uniform float u_pleatHarmonics;
+uniform float u_maskSoftness;
+uniform float u_blendAmount;
+uniform float u_silkSheen;
+
+// Pearl Foil / V2 Holo & Plasma Velvet / Liquid Gradient Uniforms
+uniform float u_scale;
+uniform float u_turbAmp;
+uniform float u_turbFreq;
+uniform float u_turbIter;
+uniform float u_warp;
+uniform float u_fringeFreq;
+uniform float u_iter;
+uniform float u_bandSpread;
+uniform float u_pearlSheen;
+uniform float u_noise;
+uniform float u_bumpStrength;
+uniform float u_ambient;
+uniform float u_saturation;
+uniform float u_exposure;
+uniform float u_contrast;
+uniform float u_waveFreq;
+uniform float u_distBias;
+uniform float u_jellify;
+uniform float u_loop;
+uniform float u_dispersion;
+uniform float u_ditherMode;
+uniform float u_dither;
+uniform float u_mousePush;
+uniform float u_mouseRadius;
+uniform float u_mouseStretch;
+uniform float u_mousePersist;
+
+// Extended Built-In Component Optical & Spatial Uniforms
+uniform float u_centerBiasX;
+uniform float u_aspectStretch;
+uniform float u_ridgeSharpness;
+uniform float u_valleyDepth;
+uniform float u_bevelWidth;
+uniform float u_innerGlow;
+
+// 14 Paper Shaders (shaders.paper.design) Structural & Panel Uniforms
+uniform float u_colorCount;
+uniform vec4 u_colorBack;
+uniform float u_density;
+uniform float u_angle1;
+uniform float u_angle2;
+uniform float u_length;
+uniform float u_edges;
+uniform float u_grainEnabled;
+uniform float u_grainAmount;
+uniform float u_blur;
+uniform float u_fadeIn;
+uniform float u_fadeOut;
+uniform float u_gradient;
+uniform float u_rotation;
+uniform float u_offsetX;
+uniform float u_offsetY;
+
+// 24 juas.dev Studio Optical & Post-FX Uniforms (OFF by default via u_juasEnabled)
+uniform float u_juasEnabled;
+uniform float u_juasTimeSpeed;
+uniform float u_juasTimeOffset;
+uniform float u_juasZoom;
+uniform float u_juasRotate;
+uniform float u_juasPanX;
+uniform float u_juasPanY;
+uniform float u_juasKaleido;
+uniform float u_juasPolarWrap;
+uniform float u_juasRippleAmp;
+uniform float u_juasRippleFreq;
+uniform float u_juasPixelate;
+uniform float u_juasGlitch;
+uniform float u_juasChromaSplit;
+uniform float u_juasHalftone;
+uniform float u_juasHalftonePitch;
+uniform float u_juasScanlines;
+uniform float u_juasGrain;
+uniform float u_juasVignette;
+uniform float u_juasBloom;
+uniform float u_juasHueShift;
+uniform float u_juasVibrance;
+uniform float u_juasGamma;
+uniform float u_juasPosterize;
+
+// Universal GPU Enter & Dual-Type Ending Transition Uniforms (0.0 = idle fast-path)
+uniform float u_transEnterHide;
+uniform float u_transEnterStyle;
+uniform float u_transExitProgress;
+uniform float u_transExitType;
+uniform float u_transExitStyle;
+uniform float u_transOrigin;
+uniform float u_transIntensity;
+uniform vec4  u_transBgColor;
+
+vec2 _sg_uv;
+#define v_uv _sg_uv
+#define main _sg_shaderMain
+
+
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+
+uvec3 pcg3dHash(uvec3 v) {
+    v = v * 1664525u + 1013904223u;
+    v.x += v.y * v.z;
+    v.y += v.z * v.x;
+    v.z += v.x * v.y;
+    v ^= v >> 16u;
+    v.x += v.y * v.z;
+    v.y += v.z * v.x;
+    v.z += v.x * v.y;
+    return v;
+}
+
+vec3 toLinear(vec3 c) {
+    c = max(c, 0.0);
+    return c * c * (0.75 + 0.25 * c);
+}
+
+vec3 toSrgb(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    vec3 sq = sqrt(c);
+    return mix(sq, sqrt(sq), 0.14);
+}
+
+float cbrtFast(float x) {
+    if (x <= 0.0) return 0.0;
+    float r = sqrt(x);
+    float y = mix(r, sqrt(r), 0.34);
+    y = (2.0 * y + x / max(y * y, 1e-6)) * 0.3333333;
+    return y;
+}
+
+vec3 linearToOklab(vec3 c) {
+    float l = cbrtFast(0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b);
+    float m = cbrtFast(0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b);
+    float s = cbrtFast(0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b);
+    return vec3(
+        0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    );
+}
+
+vec3 oklabToLinear(vec3 c) {
+    float l = c.x + 0.3963377774 * c.y + 0.2158037573 * c.z;
+    float m = c.x - 0.1055613458 * c.y - 0.0638541728 * c.z;
+    float s = c.x - 0.0894841775 * c.y - 1.2914855480 * c.z;
+    l = l * l * l;
+    m = m * m * m;
+    s = s * s * s;
+    return vec3(
+        +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+    );
+}
+
+// Perceptual Oklch -> Linear RGB (zero pow() calls)
+vec3 oklchToLinear(float L, float C, float h) {
+    float a = C * cos(h), b = sin(h) * C;
+    float l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    float m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    float s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    vec3 lms = vec3(l_, m_, s_);
+    lms = lms * lms * lms;
+    return mat3(4.0767416621, -1.2684380046, -0.0041960863,
+                -3.3077115913, 2.6097574011, -0.7034186147,
+                0.2309699292, -0.3413193965, 1.7076147010) * lms;
+}
+
+// Temporal Blue Noise anti-banding dither
+float blueNoise(vec2 p, float frame) {
+    p += 5.588238 * mod(frame, 64.0);
+    return fract(52.9829189 * fract(0.06711056 * p.x + 0.00583715 * p.y));
+}
+
+// 3-directional harmonic liquidFlow wave displacement
+vec2 liquidFlow(vec2 p, float t) {
+    vec2 drift = vec2(p.y * 3.1 + t * 0.21, p.x * 2.7 - t * 0.17);
+    vec2 q = p + 0.22 * sin(drift);
+    vec2 bend = 0.22 * vec2(3.1, 2.7) * cos(drift);
+    vec2 d0 = vec2(0.94, 0.342);
+    vec2 d1 = vec2(-0.6, 0.8);
+    vec2 d2 = vec2(0.28, 0.96);
+    vec2 g = 0.38 * cos(dot(q, d0) * 10.0 - t * 0.65) * d0;
+    g += 0.24 * cos(dot(q, d1) * 16.0 - t * 0.83 + 2.1) * d1;
+    g += 0.12 * cos(dot(q, d2) * 23.0 - t * 1.1 + 4.3) * d2;
+    return vec2(g.x + g.y * bend.y, g.y + g.x * bend.x);
+}
+
+// ACES Filmic Tone Mapping
+vec3 acesFilmic(vec3 color) {
+    vec3 x = max(color, 0.0);
+    vec3 mapped = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    return pow(clamp(mapped, 0.0, 1.0), vec3(0.85, 0.92, 0.98));
+}
+
+vec3 g_stopSrgb[8];
+vec3 g_stopLin[8];
+vec3 g_stopLab[8];
+int g_activeStopCount = 1;
+
+vec3 getColorStop(int idx) {
+    if (u_colors_length < 1) return vec3(0.0);
+    int activeLim = max(1, min(u_colors_length, int(round(max(u_colorCount, 1.0)))));
+    int safeIdx = clamp(idx, 0, activeLim - 1);
+    return u_colors[safeIdx].rgb;
+}
+
+void initPaletteStops(int count) {
+    g_activeStopCount = max(1, min(count, int(round(max(u_colorCount, 1.0)))));
+    for (int i = 0; i < 8; i++) {
+        if (i >= g_activeStopCount) break;
+        vec3 s = u_colors[i].rgb;
+        vec3 lin = toLinear(s);
+        g_stopSrgb[i] = s;
+        g_stopLin[i] = lin;
+        g_stopLab[i] = linearToOklab(lin);
+    }
+    for (int i = g_activeStopCount; i < 8; i++) {
+        int fallbackIdx = max(0, g_activeStopCount - 1);
+        g_stopSrgb[i] = g_stopSrgb[fallbackIdx];
+        g_stopLin[i] = g_stopLin[fallbackIdx];
+        g_stopLab[i] = g_stopLab[fallbackIdx];
+    }
+}
+
+// Ultra-fast branchless linear stop interpolation for inner caustic/fold loops (3x faster than paletteSmooth)
+vec3 paletteFastLinear(float k) {
+    float t = clamp(k, 0.0, 1.0);
+    return mix(
+        mix(g_stopLin[1], g_stopLin[2], clamp(t * 2.0, 0.0, 1.0)),
+        mix(g_stopLin[3], g_stopLin[4], clamp(t * 2.0 - 1.0, 0.0, 1.0)),
+        smoothstep(0.22, 0.78, t)
+    );
+}
+
+vec3 paletteSmooth(float t, int count) {
+    int activeLim = max(1, min(count, g_activeStopCount));
+    if (activeLim < 1) return vec3(0.0);
+    if (activeLim < 2) return g_stopSrgb[0];
+    float scaled = clamp(t, 0.0, 1.0) * float(activeLim - 1);
+    int idx = clamp(int(floor(scaled)), 0, activeLim - 2);
+    float localT = clamp(scaled - float(idx), 0.0, 1.0);
+    localT = localT * localT * (3.0 - 2.0 * localT);
+    vec3 s0 = g_stopSrgb[idx];
+    vec3 s1 = g_stopSrgb[idx + 1];
+    vec3 lab0 = g_stopLab[idx];
+    vec3 lab1 = g_stopLab[idx + 1];
+    vec3 labMix = mix(lab0, lab1, localT);
+    // Perceptual chroma preservation so complementary hue transitions stay vibrant & jewel-like
+    float c0 = length(lab0.yz);
+    float c1 = length(lab1.yz);
+    float curC = length(labMix.yz);
+    float targetC = mix(c0, c1, localT) * (1.0 + 0.22 * sin(localT * PI));
+    if (curC > 0.0001) {
+        labMix.yz *= mix(1.0, targetC / curC, 0.72);
+    }
+    vec3 mixedLin = clamp(oklabToLinear(labMix), 0.0, 1.0);
+    return mix(mix(s0, s1, localT), toSrgb(mixedLin), 0.78);
+}
+
+mat2 rot2(float a) {
+    float c = cos(a), s = sin(a);
+    return mat2(c, -s, s, c);
+}
+
+float hash21(vec2 p, float seed) {
+    uvec3 h = pcg3dHash(uvec3(ivec2(floor(p)) + 8192, int(abs(seed) + 17.0)));
+    return float(h.x) / float(0xFFFFFFFFu);
+}
+
+float organicNoise2D(vec2 p, float seed) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i, seed);
+    float b = hash21(i + vec2(1.0, 0.0), seed);
+    float c = hash21(i + vec2(0.0, 1.0), seed);
+    float d = hash21(i + vec2(1.0, 1.0), seed);
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm3(vec2 p, float seed) {
+    float v = 0.0;
+    float a = 0.52;
+    mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int i = 0; i < 3; i++) {
+        v += a * organicNoise2D(p, seed + float(i) * 19.3);
+        p = m * p * 2.04 + vec2(13.7, 7.3);
+        a *= 0.48;
+    }
+    return v;
+}
+
+vec3 mixOklab(vec3 a, vec3 b, float k) {
+    float t = clamp(k, 0.0, 1.0);
+    vec3 la = linearToOklab(toLinear(clamp(a, 0.0, 1.0)));
+    vec3 lb = linearToOklab(toLinear(clamp(b, 0.0, 1.0)));
+    vec3 lm = mix(la, lb, t);
+    float ca = length(la.yz);
+    float cb = length(lb.yz);
+    float cm = length(lm.yz);
+    float targetC = mix(ca, cb, t) * (1.0 + 0.14 * sin(t * PI));
+    if (cm > 0.0005 && max(ca, cb) > 0.018) {
+        lm.yz *= mix(1.0, targetC / cm, 0.56);
+    }
+    vec3 srgbOk = toSrgb(clamp(oklabToLinear(lm), 0.0, 1.0));
+    return mix(mix(a, b, t), srgbOk, 0.84);
+}
+
+float gradientoraHash2D(vec2 p) {
+    uvec3 h = pcg3dHash(uvec3(uvec2(ivec2(floor(p)) + 32768), 19937u));
+    return float(h.x) / float(0xFFFFFFFFu);
+}
+
+/**
+ * Gradientora 3D Shader Scattered RGB Micro-Dot Channel Evaluator
+ * Evaluates a rotated 2D micro-dot lattice with angular cell scatter (scatter = 1.0)
+ * and perceptual dot sizing pow(channel, 1.125) so pure blacks stay 0 and highlights stay 1.
+ */
+float gradientoraDotChannel(vec2 fragCoord, float channelVal, float angle, float radius) {
+    float c = cos(angle);
+    float s = sin(angle);
+    vec2 lp = mat2(c, s, -s, c) * fragCoord / radius;
+    vec2 baseCell = round(lp);
+    float rad = pow(clamp(channelVal, 0.0, 1.0), 1.08) * radius;
+    float aa = radius * 0.86;
+    float res = 0.0;
+    for (int j = 0; j < 4; j++) {
+        vec2 offset = vec2(float(j & 1) - 0.5, float((j >> 1) & 1) - 0.5);
+        vec2 cellCenter = baseCell + offset;
+        float offAngle = gradientoraHash2D(cellCenter) * TAU;
+        vec2 jitter = vec2(cos(offAngle), sin(offAngle)) * 0.25;
+        vec2 pt = (cellCenter + jitter) * radius;
+        vec2 screenPt = mat2(c, -s, s, c) * pt;
+        float d = distance(fragCoord, screenPt);
+        res += clamp((rad - d) / aa, 0.0, 1.0);
+    }
+    return clamp(res, 0.0, 1.0);
+}
+
+/**
+ * Gradientora Tactile Grain (\"Adds subtle texture so gradients feel richer and less flat.\")
+ * Combines 3-angle scattered RGB micro-dots (15 deg R, 30 deg B, 45 deg G) with 1px triangular-PDF
+ * micro-tooth, perceptual sqrt(grainAmount) blending, and dark-palette protection (luma < 0.12).
+ */
+vec3 applyGradientoraGrain(vec3 col, vec2 fragCoord, float grainAmt) {
+    float amt = clamp(grainAmt, 0.0, 1.0);
+    if (amt <= 0.001) return col;
+    vec3 safeCol = clamp(col, 0.0, 1.0);
+    float luma = dot(safeCol, vec3(0.2126, 0.7152, 0.0722));
+
+    float dotRadius = 1.05;
+    vec3 dotCol = vec3(
+        gradientoraDotChannel(fragCoord, safeCol.r, 0.2617993878, dotRadius),
+        gradientoraDotChannel(fragCoord, safeCol.g, 0.7853981634, dotRadius),
+        gradientoraDotChannel(fragCoord, safeCol.b, 0.5235987756, dotRadius)
+    );
+
+    uvec3 h = pcg3dHash(uvec3(uvec2(fragCoord), uint(abs(u_seed) + 4099.0)));
+    float r1 = float(h.x) / float(0xFFFFFFFFu);
+    float r2 = float(h.y) / float(0xFFFFFFFFu);
+    float triFine = (r1 + r2) - 1.0;
+
+    float midtoneBell = 4.0 * luma * (1.0 - luma);
+    float curve = 0.025 * amt + 0.075 * amt * sqrt(amt);
+    float darkGuard = mix(0.38, 1.0, smoothstep(0.03, 0.16, luma));
+    float dotBlend = curve * darkGuard * (0.42 + 0.58 * midtoneBell);
+
+    vec3 grained = mix(safeCol, dotCol, dotBlend);
+    grained += triFine * (0.026 * amt * darkGuard * (0.35 + 0.65 * midtoneBell));
+    return clamp(grained, 0.0, 1.0);
+}
+
+float analogFilmGrain(vec2 fragCoord, float seed, float luma) {
+    // High-definition 1px zero-clump perceptual tactile micro-grain (gated by u_grainEnabled & u_grainAmount)
+    if (u_grainEnabled < 0.5 || u_grainAmount <= 0.001) return 0.0;
+    uvec3 h = pcg3dHash(uvec3(uvec2(fragCoord), uint(abs(seed) + 131.0)));
+    float r1 = float(h.x) / float(0xFFFFFFFFu);
+    float r2 = float(h.y) / float(0xFFFFFFFFu);
+    float triFine = (r1 + r2) - 1.0;
+    float midtoneBell = 4.0 * clamp(luma, 0.0, 1.0) * (1.0 - clamp(luma, 0.0, 1.0));
+    float darkGuard = mix(0.38, 1.0, smoothstep(0.03, 0.16, luma));
+    float scaleAmt = clamp(u_grainAmount / 0.28, 0.0, 2.0);
+    return triFine * 0.22 * (0.35 + 0.65 * midtoneBell) * darkGuard * scaleAmt;
+}
+
+/**
+ * Paper Shaders (shaders.paper.design/color-panels) 3D Panel, Glass, Column & Radial Fan Engine
+ * Driven by: u_colorCount, u_colorBack, u_density, u_angle1, u_angle2, u_length,
+ *            u_edges, u_blur, u_fadeIn, u_fadeOut, u_gradient, u_rotation, u_offsetX, u_offsetY
+ */
+vec3 evalPaperShadersPanels(vec2 uv, float aspect, float t, int count, vec3 baseCol, float baseMetric) {
+    int activeCount = max(1, min(count, int(round(max(u_colorCount, 1.0)))));
+    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+    vec2 originShift = vec2(u_offsetX * 0.92, -u_offsetY * 0.68);
+    vec2 dp = p - originShift;
+    float rotRad = -u_rotation * 0.01745329;
+    vec2 qp = rot2(rotRad) * (dp / max(u_scale, 0.2));
+
+    vec3 backCol = u_colorBack.rgb;
+
+    // 1. Radial Corner Laser Fan (Opening preset: angle1 < -0.35 && angle2 < -0.35)
+    float fanTrigger = smoothstep(-0.20, -0.75, min(u_angle1, u_angle2));
+    vec3 fanResult = backCol;
+    if (fanTrigger > 0.001) {
+        vec2 fanP = rot2(rotRad) * ((p - originShift) / max(u_scale * 0.52, 0.18));
+        float theta = atan(fanP.y, fanP.x);
+        float rad = length(fanP);
+        float bladeFreq = max(1.5, u_density * 3.8);
+        float phase = (theta / TAU) * bladeFreq - t * 0.18;
+        float wFract = fract(phase);
+        int bIdx = int(mod(floor(phase) + 64.0, 64.0));
+
+        float leadSoft = 0.008 + u_blur * 0.18;
+        float leadEdge = smoothstep(0.0, leadSoft, wFract);
+        float trailPow = mix(0.65, 2.25, clamp(u_fadeOut, 0.0, 1.0));
+        float trailFade = pow(clamp(1.0 - wFract, 0.0, 1.0), trailPow);
+
+        float reach = max(u_length * 2.1, 0.18);
+        float radIn = smoothstep(0.0, 0.02 + u_fadeIn * 0.25, rad);
+        float radOut = smoothstep(reach + 0.35 + u_blur * 0.45, reach * (0.28 + 0.45 * (1.0 - u_fadeOut)), rad);
+        float wedgeAlpha = clamp(leadEdge * trailFade * radIn * radOut, 0.0, 1.0);
+
+        vec3 bladeStop = (activeCount == 1)
+            ? getColorStop(0)
+            : getColorStop(bIdx % activeCount);
+        vec3 tintedBlade = mix(bladeStop, baseCol, 0.16 * (1.0 - step(1.5, float(activeCount))));
+        fanResult = mix(backCol, tintedBlade, wedgeAlpha);
+
+        if (u_edges > 0.5) {
+            float eLine = exp(-pow(min(wFract, 1.0 - wFract) / (0.012 + u_blur * 0.02), 2.0)) * radOut;
+            fanResult += mix(bladeStop, vec3(1.0), 0.35) * eLine * 0.85;
+        }
+    }
+
+    // 2. Full-Bleed Soft-Diffused Atmospheric Columns (Gradient preset: u_gradient > 0.15 or u_length > 2.0)
+    float gradTrigger = clamp(max(u_gradient * 1.25, smoothstep(1.8, 2.8, u_length) * 0.85), 0.0, 1.0);
+    vec3 gradResult = backCol;
+    if (gradTrigger > 0.001) {
+        float colRot = (u_rotation - 270.0) * 0.01745329;
+        vec2 cp = rot2(colRot) * ((p - vec2(u_offsetX * 0.45, u_offsetY * 0.45)) / max(u_scale * 0.58, 0.2));
+        float skewX = cp.x * max(u_density, 0.4) * 1.15 + (u_angle1 - 0.35) * cp.y * 0.26 + 0.09 * sin(cp.y * 1.5 + t * 0.42);
+        float colSoft = 0.22 + u_blur * 0.55;
+        vec3 accumCol = backCol;
+        for (int k = 0; k < 6; k++) {
+            float fk = float(k);
+            float slot = -1.25 + fk * 0.52 + 0.14 * sin(t * 0.38 + fk * 1.35);
+            float distC = abs(skewX - slot);
+            float colMask = exp(-pow(distC / max(colSoft, 0.08), 1.85));
+            float vSpan = smoothstep(u_length * 0.85 + 0.4, 0.1, abs(cp.y));
+            vec3 cStop = getColorStop((k + 1) % max(1, activeCount));
+            accumCol = mix(accumCol, cStop, clamp(colMask * vSpan * (0.68 + 0.28 * u_fadeIn), 0.0, 0.94));
+        }
+        gradResult = mix(accumCol, baseCol, 0.15 * (1.0 - u_gradient));
+    }
+
+    // 3. 3D Perspective Translucent Glass Cards & Carousel Fins (Default & Glass presets)
+    vec3 cardAccum = backCol;
+    float totalCardCoverage = 0.0;
+    for (int i = 0; i < 7; i++) {
+        float fi = float(i);
+        float normI = fract(fi / 7.0 + t * 0.055);
+        float symSlot = (normI - 0.5) * 2.0; // -1..1 across carousel
+        float spacing = 1.18 / max(u_density * 0.55, 0.32);
+
+        vec2 cardCenter = vec2(symSlot * spacing * 0.62, symSlot * u_angle2 * 0.28);
+        vec2 rel = qp - cardCenter;
+
+        // 3D perspective skew & foreshortening from angle1, angle2, and carousel slot
+        float tiltX = u_angle1 * 0.72 + symSlot * 0.28;
+        float tiltY = u_angle2 * 0.48 - symSlot * 0.18;
+        vec2 local = vec2(rel.x + rel.y * tiltX, rel.y + rel.x * tiltY);
+
+        float cardHalfW = (0.22 + 0.12 * abs(symSlot)) / max(u_density * 0.42, 0.35);
+        float cardHalfH = (0.38 * max(u_length, 0.2)) * (1.0 - 0.16 * symSlot * local.x);
+        vec2 halfDim = vec2(cardHalfW, max(cardHalfH, 0.08));
+
+        vec2 dBox = abs(local) - halfDim;
+        float sdf = length(max(dBox, 0.0)) + min(max(dBox.x, dBox.y), 0.0);
+
+        float edgeBlur = 0.004 + u_blur * 0.075;
+        float inside = smoothstep(edgeBlur, -edgeBlur, sdf);
+
+        float uCoord = clamp((local.x / max(halfDim.x, 0.01)) * 0.5 + 0.5, 0.0, 1.0);
+        if (symSlot < 0.0) uCoord = 1.0 - uCoord;
+        float leadEnv = smoothstep(0.0, max(0.04, (1.0 - u_fadeIn) * 0.65), uCoord);
+        float trailEnv = pow(clamp(1.0 - uCoord * (1.0 - u_fadeOut * 0.45), 0.0, 1.0), 1.35);
+        float fillAlpha = inside * leadEnv * trailEnv * (u_edges > 0.5 ? 0.44 : 0.78);
+
+        vec3 cardColor = getColorStop(i % activeCount);
+        cardColor = mix(cardColor, baseCol, 0.14);
+
+        // Translucent glass alpha composite
+        cardAccum = mix(cardAccum, cardColor, clamp(fillAlpha, 0.0, 0.92));
+        cardAccum += cardColor * fillAlpha * 0.24;
+
+        // Crisp glowing neon wireframe border when edges is enabled (Glass preset!)
+        if (u_edges > 0.5) {
+            float borderW = 0.0055 + u_blur * 0.012;
+            float wire = exp(-pow(abs(sdf) / borderW, 2.0));
+            float wireHalo = exp(-abs(sdf) / (0.026 + u_blur * 0.045)) * 0.52;
+            vec3 wireCol = mix(cardColor, vec3(1.0), 0.32);
+            cardAccum += wireCol * (wire * 1.25 + wireHalo) * smoothstep(0.12, -0.04, sdf);
+        }
+        totalCardCoverage = max(totalCardCoverage, inside);
+    }
+
+    vec3 combined = mix(cardAccum, gradResult, gradTrigger);
+    combined = mix(combined, fanResult, fanTrigger);
+    return clamp(combined, 0.0, 1.0);
+}
+
+// 4-octave rotated fractal Brownian motion (iart-ai/motion-skills glsl-cookbook)
+float studioFbm(vec2 p, float seed) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+    for (int i = 0; i < 4; i++) {
+        v += a * (organicNoise2D(p, seed + float(i) * 19.0) * 2.0 - 1.0);
+        p = rot * p * 2.02 + vec2(1.7, 3.1);
+        a *= 0.5;
+    }
+    return v;
+}
+
+// Divergence-free laminar curl flow vector (iart-ai/motion-skills particle-system)
+vec2 studioCurl(vec2 p, float t, float seed) {
+    float s1 = sin(p.x * 1.65 + t * 0.42 + seed * 0.13) * cos(p.y * 1.55 - t * 0.38);
+    float s2 = 0.55 * sin((p.x * 0.8 - p.y * 0.6) * 2.3 - t * 0.52) * cos((p.x * 0.6 + p.y * 0.8) * 2.1 + t * 0.46);
+    float eps = 0.14;
+    vec2 shift = vec2(t * 0.20, -t * 0.16);
+    float nY = (organicNoise2D((p + vec2(0.0, eps)) * 0.85 + shift, seed) - organicNoise2D((p - vec2(0.0, eps)) * 0.85 + shift, seed)) / (2.0 * eps);
+    float nX = (organicNoise2D((p + vec2(eps, 0.0)) * 0.85 + shift, seed) - organicNoise2D((p - vec2(eps, 0.0)) * 0.85 + shift, seed)) / (2.0 * eps);
+    vec2 trigCurl = vec2(
+        -1.55 * sin(p.x * 1.65 + t * 0.42 + seed * 0.13) * sin(p.y * 1.55 - t * 0.38) + 0.65 * cos(p.y * 2.2 + t * 0.4),
+        -1.65 * cos(p.x * 1.65 + t * 0.42 + seed * 0.13) * cos(p.y * 1.55 - t * 0.38) - 0.65 * sin(p.x * 2.2 - t * 0.4)
+    );
+    return trigCurl * 0.65 + vec2(nY, -nX) * 0.35 + vec2(s1, s2) * 0.25;
+}
+
+float sdHexagonStudio(vec2 p, float r) {
+    const vec3 k = vec3(-0.866025404, 0.5, 0.577350269);
+    p = abs(p);
+    p -= 2.0 * min(dot(k.xy, p), 0.0) * k.xy;
+    p -= vec2(clamp(p.x, -k.z * r, k.z * r), r);
+    return length(p) * sign(p.y);
+}
+
+float opSmoothUnionStudio(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / max(k, 0.001), 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// Shared Grainient-grade 3D Liquid-Silk Engine (full-bleed organic billows, Oklch chroma enrichment & studio key/fill + Fresnel)
+vec3 evalGrainientSilk(vec2 p, float t, int count, float seedPhase, float freq, float amp, float turb, float silkSheen, vec3 c3, vec3 c4, out float outField, out float outCrease) {
+    vec2 flowShift = liquidFlow(p * 0.85 + vec2(seedPhase * 0.83, seedPhase * 1.29), t * 0.68 + seedPhase);
+    vec2 w = p + flowShift * (0.20 + 0.14 * turb) * clamp(amp, 0.5, 1.5);
+    float f = clamp(freq * 0.85, 0.85, 2.25);
+    float a = clamp(amp * (0.72 + 0.36 * turb), 0.45, 1.45);
+    for (int i = 1; i <= 3; i++) {
+        float fi = float(i);
+        w += (0.24 * a / pow(fi, 1.15)) * vec2(
+            sin(fi * f * w.y * 1.14 + t * (0.52 + 0.09 * fi) + seedPhase + fi * 1.37),
+            cos(fi * f * w.x * 1.10 - t * (0.46 + 0.08 * fi) + seedPhase * 0.83 + fi * 2.11)
+        );
+    }
+    float lobe1 = sin(w.y * 2.05 + 0.54 * cos(w.x * f * 1.30 - t * 0.48 + seedPhase));
+    float lobe2 = cos(w.x * 1.88 - w.y * 1.64 + 0.42 * sin(w.y * 2.10 + t * 0.52));
+    float heightField = 0.62 * lobe1 + 0.44 * lobe2 + 0.24 * sin((w.x + w.y) * 2.05 - t * 0.56);
+    float crossField = clamp(0.48 + 0.42 * lobe2 - 0.22 * sin(w.x * 1.42 + seedPhase), 0.04, 0.96);
+    float silkCrease = exp(-pow((lobe1 - lobe2 * 0.35 - 0.10) * 2.4, 2.0));
+    float field = clamp(0.48 + 0.48 * tanh(heightField * 1.28), 0.04, 0.96);
+
+    vec2 dH = clamp(vec2(dFdx(heightField), dFdy(heightField)) * 20.0, vec2(-1.6), vec2(1.6));
+    vec3 N = normalize(vec3(-dH.x, -dH.y, 1.0));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 LKey = normalize(vec3(-0.48 * cos(seedPhase * 0.5 + t * 0.25), 0.62, 0.62));
+    vec3 LFill = normalize(vec3(0.54, -0.48, 0.68));
+    float diffKey = clamp(dot(N, LKey) * 0.5 + 0.5, 0.0, 1.0);
+    float diffFill = clamp(dot(N, LFill) * 0.5 + 0.5, 0.0, 1.0);
+    float specSilk = pow(max(dot(N, normalize(LKey + V)), 0.0), 18.0);
+    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.3);
+
+    vec3 wovenCol = mix(paletteSmooth(field, count), paletteSmooth(crossField, count), 0.26);
+    vec3 wLab = linearToOklab(toLinear(clamp(wovenCol, 0.0, 1.0)));
+    float curC = length(wLab.yz);
+    float midW = sin(clamp(wLab.x, 0.06, 0.94) * PI);
+    if (curC > 0.0005) {
+        float targetC = max(curC * (1.22 + 0.18 * midW), 0.078 * midW);
+        wLab.yz *= mix(1.0, targetC / curC, 0.85);
+    }
+    wLab.yz = rot2((fresnel * 0.26 + silkCrease * 0.16) * (0.6 + 0.4 * silkSheen)) * wLab.yz;
+    wLab.x = clamp(wLab.x * (0.92 + 0.15 * diffKey - 0.05 * (1.0 - diffFill)), 0.09, 0.94);
+    vec3 colOut = toSrgb(clamp(oklabToLinear(wLab), 0.0, 1.0));
+    colOut = mix(colOut, mix(c3, c4, 0.68), clamp((pow(silkCrease, 1.5) * 0.34 + specSilk * 0.32 + fresnel * 0.24) * silkSheen, 0.0, 0.62));
+    outField = field;
+    outCrease = clamp(silkCrease * 0.6 + specSilk * 0.4, 0.0, 1.0);
+    return colOut;
+}
+
+// Full-bleed Grainient 3D Liquid-Silk backdrop for Mode 34 Glass Refraction (zero dead black voids)
+vec3 evalGlassBackdropPlume(vec2 p, float t, int count, vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, float bias) {
+    vec2 flow = liquidFlow(p * 0.85, t * 0.72);
+    vec2 wp = p + 0.30 * flow;
+    for (int i = 1; i <= 2; i++) {
+        float fi = float(i);
+        wp += (0.20 / fi) * vec2(
+            sin(wp.y * (1.85 * fi) - t * (0.78 + 0.14 * fi)),
+            cos(wp.x * (1.75 * fi) + t * (0.70 + 0.12 * fi))
+        );
+    }
+    float lobe1 = sin(wp.y * 1.95 - 0.58 * wp.x + 0.55 * sin(wp.x * 1.75 - t * 0.82) + bias * 0.4);
+    float lobe2 = cos(wp.x * 1.80 + wp.y * 1.45 - t * 0.74);
+    float h = 0.60 * lobe1 + 0.42 * lobe2 + 0.22 * sin((wp.x - wp.y) * 2.1 + t * 0.68);
+    float palT = clamp(0.48 + 0.46 * tanh(h * 1.25), 0.04, 0.96);
+    float crossT = clamp(0.48 + 0.42 * lobe2, 0.04, 0.96);
+    vec3 silkCol = mix(paletteSmooth(palT, count), paletteSmooth(crossT, count), 0.28);
+
+    // Sweeping luminous silk ribbon core that glows through the glass flutes & lenses
+    float spine = wp.y - (0.28 * sin(wp.x * 1.75 - t * 0.90) - 0.30 * wp.x + bias * 0.15);
+    float ribbon = exp(-pow(spine / 0.34, 2.0));
+    vec2 orbPos = vec2(0.26 * cos(t * 0.74), 0.18 * sin(t * 0.66));
+    float hotOrb = exp(-dot(wp - orbPos, wp - orbPos) * 1.65);
+
+    vec3 wLab = linearToOklab(toLinear(clamp(silkCol, 0.0, 1.0)));
+    float curC = length(wLab.yz);
+    float midW = sin(clamp(wLab.x, 0.08, 0.92) * PI);
+    if (curC > 0.0005) {
+        wLab.yz *= mix(1.0, max(curC * 1.22, 0.075 * midW) / curC, 0.82);
+    }
+    wLab.x = clamp(wLab.x * (0.86 + 0.22 * ribbon + 0.18 * hotOrb), 0.08, 0.94);
+    vec3 outCol = toSrgb(clamp(oklabToLinear(wLab), 0.0, 1.0));
+    outCol = mix(outCol, mix(c3, c4, 0.78), clamp(ribbon * 0.42 + hotOrb * 0.46, 0.0, 0.76));
+    return clamp(outCol, 0.0, 1.0);
+}
+
+// Smooth analytical 3D Liquid-Metal Silk heightfields for Mode 35 Chrome & Metals (Matches #565 Molten Rose Gold luxury studio flow — zero spikes/zebra slop)
+float evalMetalHeight(int metalArch, vec2 q, float t, float freq, float amp, float bevelSpan, float sharp, float turb) {
+    vec2 flow = liquidFlow(q * 0.78, t * 0.65);
+    vec2 w = q * clamp(freq * 0.88, 0.75, 2.2) + flow * (0.22 + 0.14 * turb);
+    if (metalArch == 0) {
+        // #563: Liquid Mercury Chrome — Broad Flowing 3D Mercury-Silk Drapery Billows
+        vec2 p2 = w + 0.26 * vec2(sin(w.y * 1.65 - t * 0.82), cos(w.x * 1.55 + t * 0.76));
+        float wave1 = sin(p2.x * 1.45 + p2.y * 1.15 - t * 0.88);
+        float wave2 = cos(p2.y * 1.55 - p2.x * 1.18 + t * 0.76);
+        float swell = 0.55 * sin(length(q - vec2(0.16 * cos(t * 0.62), 0.12 * sin(t * 0.56))) * 2.4 - t * 0.84);
+        return (0.56 * wave1 + 0.42 * wave2 + 0.34 * swell) * amp;
+    } else if (metalArch == 1) {
+        // #564: Brushed Titanium Disc — Sculpted Conic Satin Platter with Smooth Traveling Harmonic Swell
+        vec2 p = q - vec2(0.08 * cos(t * 0.64), 0.06 * sin(t * 0.58));
+        float r = length(p);
+        float ang = atan(p.y, p.x);
+        float silkWave = 0.48 * sin(r * 3.1 - t * 0.92 + 0.45 * cos(ang * 2.0 - t * 0.68));
+        float hubDome = exp(-r * r * 2.6) * 0.72;
+        float conicSwirl = 0.42 * sin(ang * 2.0 - t * 0.78 + 0.38 * sin(r * 2.8 - t * 0.72));
+        return (silkWave + hubDome + conicSwirl) * amp;
+    } else if (metalArch == 2) {
+        // #565: Molten Rose-Gold Wave (Unlisted Winner!) — Swept Liquid Rose-Gold Silk Folds
+        vec2 rp = rot2(-0.38) * q * (freq * 1.04);
+        float spine = rp.y - 0.34 * sin(rp.x * 1.65 - t * 0.90) + 0.20 * cos(rp.x * 0.95 + rp.y * 1.35 + t * 0.72);
+        float pleats = sin(spine * 2.85 - t * 0.82 + 0.40 * sin(rp.x * 1.9 - t * 0.76));
+        float archEnv = 0.42 + 0.58 * exp(-dot(q, q) * 0.42);
+        return (0.72 * pleats + 0.36 * cos(rp.x * 1.65 + t * 0.70)) * archEnv * amp;
+    } else if (metalArch == 3) {
+        // #566: Damascus Folded Steel — Smooth Flowing Layered Silk-Steel Ribbon Contours
+        vec2 warp1 = vec2(sin(w.y * 1.65 - t * 0.76), cos(w.x * 1.55 + t * 0.70));
+        vec2 p2 = w + 0.36 * warp1;
+        float spine = p2.y * 1.4 + 0.45 * sin(p2.x * 1.8 - t * 0.82);
+        float ribbonFolds = 0.62 * sin(spine * 2.75 - t * 0.85) + 0.38 * cos(p2.x * 2.1 - p2.y * 1.5 + t * 0.74);
+        return ribbonFolds * amp;
+    } else if (metalArch == 4) {
+        // #567: Ferrofluid Magnetic Silk — Smooth Glossy Magnetic Lobes & Rolling Velvet-Chrome Waves (Zero Jagged Spikes)
+        vec2 p2 = w + 0.24 * vec2(sin(w.y * 1.8 - t * 0.88), cos(w.x * 1.7 + t * 0.80));
+        float m1 = sin(p2.x * 2.05 - t * 0.92);
+        float m2 = sin((p2.x * 0.5 + p2.y * 0.866) * 2.05 + t * 0.84);
+        float m3 = cos((p2.x * 0.5 - p2.y * 0.866) * 2.05 - t * 0.78);
+        float smoothCrown = 0.52 * (m1 + m2 + m3) / 1.8 + 0.48 * sin(length(p2) * 2.5 - t * 0.95);
+        return smoothCrown * amp;
+    } else if (metalArch == 5) {
+        // #568: Bismuth Iridescent Silk — Smooth Sculpted Architectural Ribbon Terraces with Flowing Dichroic Sheen
+        vec2 bp = rot2(0.42 + 0.10 * sin(t * 0.52)) * w;
+        float wave = sin(bp.x * 1.85 + 0.45 * cos(bp.y * 1.65 - t * 0.78) - t * 0.82);
+        float crossW = cos(bp.y * 1.95 - 0.42 * sin(bp.x * 1.55 + t * 0.72) + t * 0.74);
+        float softTerrace = 0.58 * tanh(wave * 1.65) + 0.42 * crossW;
+        return softTerrace * amp;
+    } else if (metalArch == 6) {
+        // #569: Anodized Gunmetal Fold — Swept Sculpted Liquid-Titanium Satin Folds
+        vec2 bp = rot2(-0.44) * w;
+        float spine = bp.x * 1.45 - 0.28 * sin(bp.y * 1.85 - t * 0.86) + 0.16 * bp.y * bp.y;
+        float fold1 = sin(spine * 2.55 - t * 0.88);
+        float fold2 = cos(bp.y * 1.75 + spine * 0.95 + t * 0.72);
+        return (0.68 * fold1 + 0.34 * fold2) * amp;
+    } else {
+        // #570: Mirror Platinum Torus — Sculpted Liquid-Platinum Infinity Ribbon Loops
+        vec2 cA = vec2(-0.20 * bevelSpan * cos(t * 0.58), 0.12 * sin(t * 0.70));
+        vec2 cB = vec2(0.20 * bevelSpan * cos(t * 0.58), -0.12 * sin(t * 0.70));
+        float rA = length(q - cA);
+        float rB = length(q - cB);
+        float loopA = cos((rA - 0.36 * bevelSpan) * 5.2 - t * 0.85) * exp(-rA * 0.55);
+        float loopB = cos((rB - 0.36 * bevelSpan) * 5.2 + t * 0.78) * exp(-rB * 0.55);
+        float silkBase = 0.45 * sin(w.x * 1.6 + w.y * 1.3 - t * 0.76);
+        return (0.62 * loopA + 0.52 * loopB + silkBase) * amp;
+    }
+}
+
+void main() {
+    vec2 uv = v_uv;
+    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+
+    // Optional juas.dev Camera & Spatial Rig (active only when u_juasEnabled > 0.5)
+    float juasActive = step(0.5, u_juasEnabled);
+    float timeSpeedMult = mix(1.0, max(u_juasTimeSpeed, 0.0), juasActive);
+    float timePhaseAdd = mix(0.0, u_juasTimeOffset, juasActive);
+    float t = u_time * u_speed * 1.18 * timeSpeedMult + timePhaseAdd;
+
+    if (juasActive > 0.5) {
+        if (u_juasPixelate > 0.01) {
+            float pxGrid = mix(240.0, 18.0, clamp(u_juasPixelate, 0.0, 1.0));
+            uv = (floor(uv * pxGrid) + 0.5) / pxGrid;
+        }
+        if (u_juasGlitch > 0.01) {
+            float sliceY = floor(uv.y * 28.0 + t * 2.5);
+            float gNoise = sin(sliceY * 12.9898 + floor(t * 6.0) * 78.233);
+            uv.x += step(0.72, fract(abs(gNoise) * 43758.5453)) * (gNoise * 0.08 * u_juasGlitch);
+        }
+    }
+
+    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+    // Built-In Component Spatial Framing Props (u_centerBiasX, u_distBias, u_aspectStretch) + Paper Shaders Offset & Rotation
+    p -= vec2(u_centerBiasX * 0.45 + u_offsetX * 0.35, -u_offsetY * 0.35);
+    p.x *= clamp(u_aspectStretch, 0.4, 2.2);
+
+    if (juasActive > 0.5) {
+        p -= vec2(u_juasPanX * 0.6, u_juasPanY * 0.6);
+        p = rot2(u_juasRotate * 0.01745329) * (p / max(u_juasZoom, 0.25));
+        if (u_juasKaleido >= 1.5) {
+            float segs = floor(u_juasKaleido);
+            float ka = atan(p.y, p.x);
+            float kr = length(p);
+            float segAng = TAU / segs;
+            ka = mod(ka, segAng);
+            ka = abs(ka - segAng * 0.5);
+            p = vec2(cos(ka), sin(ka)) * kr;
+        }
+        if (u_juasPolarWrap > 0.01) {
+            vec2 polarP = vec2(atan(p.y, p.x) / PI, length(p) - 0.5);
+            p = mix(p, polarP, clamp(u_juasPolarWrap, 0.0, 1.0));
+        }
+        if (u_juasRippleAmp > 0.01) {
+            float rr = length(p);
+            p += (p / max(rr, 0.001)) * sin(rr * u_juasRippleFreq * 3.0 - t * 2.4) * (u_juasRippleAmp * 0.12);
+        }
+    }
+
+    // Built-In Component Interactive Cursor Physics (u_mousePush, u_mouseRadius) + Velocity Buffer
+    vec2 pushField = texture(u_push_buffer, v_uv).xy;
+    vec2 mPos = (u_mousePosition.xy - 0.5) * vec2(aspect, 1.0);
+    vec2 mDelta = p - mPos;
+    float mRad = max(u_mouseRadius, 0.12);
+    float mFlare = exp(-dot(mDelta, mDelta) / (mRad * mRad * 0.45)) * u_mouseHover;
+    p += mDelta * mFlare * (0.22 * u_mousePush) - pushField * (0.45 * u_mousePush);
+
+    float seedPhase = u_seed * 0.01745329;
+    float ang = (u_waveAngle - u_rotation) * 0.01745329;
+    float densityScale = clamp(u_density / 1.6, 0.35, 2.5);
+    vec2 rp = rot2(ang) * (p / max(u_scale, 0.2)) * mix(1.0, densityScale, 0.35);
+    rp += vec2(rp.y * u_angle1 * 0.42, rp.x * u_angle2 * 0.42);
+    rp.y /= max(u_length / 1.1, 0.25);
+
+    // Spatially transformed stage coordinate (equals p at default settings, responds to rotation, density, angle1/2, length, fluteCurve, warp, and octave turbulence)
+    vec2 spP = rot2(-u_rotation * 0.01745329) * p * mix(1.0, densityScale, 0.45);
+    spP += vec2(spP.y * u_angle1 * 0.42, spP.x * u_angle2 * 0.42);
+    spP.y /= max(u_length / 1.1, 0.25);
+
+    // Built-In Component S-Curve Spine Bend (u_fluteCurve), Rotational Vortex Twist (u_warp), and Wave Freq X/Y
+    float spineShift = (u_fluteCurve - 1.0) * 0.24 * sin(rp.x * u_waveFreqX * 1.8 + t * 0.55 + seedPhase);
+    rp.y += spineShift;
+    spP.y += (u_fluteCurve - 1.0) * 0.24 * sin(spP.x * u_waveFreqX * 1.8 + t * 0.55 + seedPhase);
+    float vortexStrength = (u_warp - 0.5) * 0.32;
+    if (abs(vortexStrength) > 0.005) {
+        float rDist = length(rp);
+        rp = rot2(vortexStrength * exp(-rDist * 1.1) * sin(t * 0.45 + seedPhase)) * rp;
+        float rDistP = length(spP);
+        spP = rot2(vortexStrength * exp(-rDistP * 1.1) * cos(t * 0.45 + seedPhase)) * spP;
+    }
+
+    // Built-In Component Multi-Octave Turbulence Pre-Warp
+    float extraOctaveWarp = 0.0;
+    if (abs(u_waveAmplitude - 1.0) + abs(u_pleatHarmonics - 1.0) + abs(u_turbFreq - 1.0) + abs(u_turbIter - 4.0) > 0.005) {
+        int octaves = clamp(int(round(u_turbIter)), 1, 6);
+        vec2 harmDisp = vec2(0.0);
+        for (int k = 1; k <= 6; k++) {
+            if (k > octaves) break;
+            float fk = float(k);
+            float wgt = 1.0 / (fk * 1.12);
+            harmDisp += wgt * vec2(
+                sin(fk * u_turbFreq * u_waveFreqX * rp.y * 1.6 + t * 0.65 + seedPhase * fk),
+                cos(fk * u_turbFreq * u_waveFreqY * rp.x * 1.6 - t * 0.55 + seedPhase * 0.8 * fk)
+            );
+        }
+        rp += harmDisp * (u_turbAmp * 0.08 * (u_waveAmplitude - 1.0 + (u_turbFreq - 1.0) * 0.35));
+        spP += harmDisp * (u_turbAmp * 0.06 * (u_waveAmplitude - 1.0 + (u_turbFreq - 1.0) * 0.35));
+        extraOctaveWarp = (harmDisp.x + harmDisp.y) * 0.08 * (u_pleatHarmonics - 1.0);
+    }
+
+#ifdef LOCKED_MODE
+    const int mode = LOCKED_MODE;
+#else
+    int mode = int(round(u_loop));
+#endif
+    int count = max(2, u_colors_length);
+    initPaletteStops(count);
+
+    vec3 c0 = getColorStop(0);
+    vec3 c1 = getColorStop(min(1, count - 1));
+    vec3 c2 = getColorStop(min(2, count - 1));
+    vec3 c3 = getColorStop(min(3, count - 1));
+    vec3 c4 = getColorStop(min(4, count - 1));
+
+    vec3 col = c0;
+    float ridgeGlow = 0.0;
+    float fieldMetric = 0.5;
+
+    {
+
+        // 22: 3D Tactile Micro-Dithered Silk Ribbon Waves, Photonic Caustic Sails & Gradientora Stipple (dither-gradient---40..01)
+        float refIdx22 = abs(u_seed) > 400.0 ? round(abs(u_seed) / 17.0) : abs(u_seed);
+        float cardIdx = mod(abs(refIdx22 - 203.0), 50.0);
+        int ditherArch = int(mod(cardIdx, 6.0));
+
+        float flowSeed = fract(0.219 + cardIdx * 0.149);
+        vec2 baseP = rp * vec2(u_waveFreqX, u_waveFreqY) * 1.36;
+        vec2 flowShift = liquidFlow(baseP * 0.86 + vec2(flowSeed * 6.1, flowSeed * 9.3), t * 0.64 + flowSeed * TAU);
+        vec2 w = baseP + flowShift * (0.18 + 0.14 * u_turbAmp) * u_waveAmplitude;
+
+        float freq = clamp(u_waveFreq * 0.86, 0.92, 2.30);
+        float amp = clamp(u_waveAmplitude * (0.72 + 0.38 * u_turbAmp), 0.48, 1.45);
+        for (int i = 1; i <= 3; i++) {
+            float fi = float(i);
+            w += (0.24 * amp / pow(fi, 1.15)) * vec2(
+                sin(fi * freq * w.y * 1.16 + t * (0.50 + 0.08 * fi) + seedPhase + fi * 1.45),
+                cos(fi * freq * w.x * 1.14 - t * (0.44 + 0.07 * fi) + seedPhase * 0.88 + fi * 2.05)
+            );
+        }
+
+        float bevelSpan = max(u_bevelWidth, 0.42);
+        float biasShift = clamp(u_distBias * 0.16, -0.14, 0.14);
+        float heightField = 0.0;
+        float crossField = 0.5;
+        float ribbonCrest = 0.0;
+
+        if (ditherArch == 0) {
+            // Archetype 0: 3D Sweeping S-Curve Silk Ribbon Waves & Caustic Crests
+            float spine = w.y * 1.26 - biasShift + 0.36 * u_fluteCurve * sin(w.x * freq * 1.22 + t * 0.46 + seedPhase);
+            float waveA = sin(spine * 2.12 + 0.52 * cos(w.x * freq * 1.35 - t * 0.42 + seedPhase));
+            float waveB = cos(w.x * 1.94 - w.y * 1.66 + 0.44 * sin(w.y * 2.1 + t * 0.44));
+            heightField = 0.64 * waveA + 0.44 * waveB + 0.22 * sin((w.x + w.y) * 2.05 - t * 0.48);
+            crossField = clamp(0.48 + 0.42 * waveB - 0.24 * sin(w.x * 1.4 + seedPhase), 0.04, 0.96);
+            ribbonCrest = exp(-pow((waveA - 0.16) * (2.6 * u_ridgeSharpness / bevelSpan), 2.0));
+        } else if (ditherArch == 1) {
+            // Archetype 1: 3D Undulating Sphere-Wave Dome & Orbital Light Folds
+            vec2 orbC = vec2(0.11 * cos(seedPhase), -0.04 + biasShift * 0.6);
+            vec2 dp = (w - orbC) / (0.94 * bevelSpan);
+            float r2 = dot(dp, dp);
+            float sphereZ = sqrt(max(0.05, 1.36 - min(r2, 1.31)));
+            float latW = sin(dp.y * freq * 2.02 + sphereZ * 2.05 - t * 0.46 + seedPhase);
+            float lonW = cos(dp.x * freq * 1.84 - sphereZ * 1.68 + t * 0.40 - seedPhase * 0.7);
+            heightField = 0.62 * latW + 0.46 * lonW + 0.32 * (sphereZ - 0.70);
+            crossField = clamp(0.48 + 0.44 * lonW + 0.24 * latW, 0.04, 0.96);
+            ribbonCrest = clamp(exp(-pow((r2 - 0.70) * (2.5 * u_ridgeSharpness), 2.0)) * 0.74 + pow(max(0.0, latW), 3.0) * 0.54, 0.0, 1.0);
+        } else if (ditherArch == 2) {
+            // Archetype 2: 3D Diagonal Harmonic Pleat Curtains & Prismatic Cusp
+            float archCurve = -0.20 * w.x * w.x * cos(seedPhase * 0.8) + 0.34 * u_fluteCurve * sin(w.x * freq * 1.20 + t * 0.45 + seedPhase);
+            float dArch = (w.y * 1.24 - archCurve - biasShift) / bevelSpan;
+            float pleat = sin(w.x * freq * 1.92 - dArch * 1.72 + t * 0.42 + seedPhase * 1.3);
+            float crossW = cos(w.y * 2.20 + w.x * 1.36 - t * 0.38);
+            heightField = 0.66 * sin(dArch * 1.84 + 0.36 * pleat) + 0.42 * pleat + 0.24 * crossW;
+            crossField = clamp(0.48 + 0.44 * pleat + 0.24 * crossW, 0.04, 0.96);
+            ribbonCrest = exp(-pow(sin(dArch * 1.84) * (2.6 * u_ridgeSharpness), 2.0)) * (0.62 + 0.38 * pleat);
+        } else if (ditherArch == 3) {
+            // Archetype 3: 3D Intersecting Photonic Wave Sails & Velvet Troughs
+            float c1Y = 0.28 * sin(w.x * freq * 1.26 + t * 0.46 + seedPhase) - 0.16 * w.x + biasShift;
+            float c2Y = -0.26 * cos((w.x * 0.78 - w.y * 0.62) * freq * 1.34 - t * 0.42 - seedPhase);
+            float dA = (w.y * 1.26 - c1Y) / bevelSpan;
+            float dB = ((w.x * 0.58 + w.y * 0.81) * 1.24 - c2Y) / bevelSpan;
+            float sailA = sin(dA * 1.92);
+            float sailB = cos(dB * 1.84);
+            heightField = 0.58 * sailA + 0.48 * sailB + 0.22 * sin((w.x - w.y) * 2.0 + t * 0.40);
+            crossField = clamp(0.48 + 0.44 * (sailA - sailB) * 0.65, 0.04, 0.96);
+            ribbonCrest = clamp(exp(-pow(dA * (2.7 * u_ridgeSharpness), 2.0)) * 0.68 + exp(-pow(dB * (2.6 * u_ridgeSharpness), 2.0)) * 0.56, 0.0, 1.0);
+        } else if (ditherArch == 4) {
+            // Archetype 4: 3D Smooth Swirl Ribbon Vortex & Dichroic Rim
+            vec2 vp = w - vec2(-0.08 * sin(seedPhase), 0.06 * cos(seedPhase));
+            float r2 = dot(vp, vp);
+            float swirlAngle = (1.34 + 0.42 * u_fluteCurve) * exp(-r2 * (0.74 / bevelSpan)) * sin(t * 0.34 + seedPhase * 0.7) + 1.04 * exp(-r2 * 0.54);
+            vec2 sv = rot2(swirlAngle) * vp;
+            float spA = sin(sv.x * freq * 1.94 + sv.y * 1.64 - t * 0.46 + seedPhase);
+            float spB = cos(sv.y * freq * 1.84 - sv.x * 1.44 + t * 0.38 + seedPhase * 1.4);
+            heightField = 0.60 * spA + 0.44 * spB + 0.26 * cos(sqrt(r2 + 0.08) * freq * 2.15 - t * 0.42);
+            crossField = clamp(0.48 + 0.44 * spB + 0.24 * spA, 0.04, 0.96);
+            ribbonCrest = exp(-pow((spA - 0.18) * (2.6 * u_ridgeSharpness / bevelSpan), 2.0));
+        } else {
+            // Archetype 5: 3D Shear-Folded Aurora Canopy & Subsurface Horizon
+            float sw1 = sin(w.x * freq * 1.66 + w.y * 1.44 + 0.52 * sin(w.x * 1.86 - t * 0.45 + seedPhase));
+            float sw2 = cos(w.y * freq * 1.86 - w.x * 1.34 + 0.45 * cos(w.y * 2.04 + t * 0.40 - seedPhase));
+            float canyon = sin(length(w - vec2(0.18 * cos(seedPhase), -0.15 * sin(seedPhase))) * freq * 2.02 - t * 0.46);
+            heightField = 0.58 * sw1 + 0.46 * sw2 + 0.28 * canyon;
+            crossField = clamp(0.48 + 0.42 * sw2 - 0.26 * canyon, 0.04, 0.96);
+            ribbonCrest = exp(-pow((sw1 - sw2 * 0.35) * (2.6 * u_ridgeSharpness / bevelSpan), 2.0));
+        }
+
+        float rawField = clamp(0.48 + 0.48 * tanh(heightField * (1.28 + 0.18 * u_ridgeSharpness) + extraOctaveWarp * 0.55 + biasShift), 0.03, 0.97);
+
+        // Fine Tactile Micro-Dither (Sub-pixel Bayer 4x4 + Decorrelated Blue-Noise Stipple woven smoothly into 3D gradient transitions)
+        ivec2 px = ivec2(floor(gl_FragCoord.xy / 1.5)) & 3;
+        int bIdx = px.y * 4 + px.x;
+        float bayerVal = 0.0;
+        if (bIdx == 0) bayerVal = 0.0 / 16.0;
+        else if (bIdx == 1) bayerVal = 8.0 / 16.0;
+        else if (bIdx == 2) bayerVal = 2.0 / 16.0;
+        else if (bIdx == 3) bayerVal = 10.0 / 16.0;
+        else if (bIdx == 4) bayerVal = 12.0 / 16.0;
+        else if (bIdx == 5) bayerVal = 4.0 / 16.0;
+        else if (bIdx == 6) bayerVal = 14.0 / 16.0;
+        else if (bIdx == 7) bayerVal = 6.0 / 16.0;
+        else if (bIdx == 8) bayerVal = 3.0 / 16.0;
+        else if (bIdx == 9) bayerVal = 11.0 / 16.0;
+        else if (bIdx == 10) bayerVal = 1.0 / 16.0;
+        else if (bIdx == 11) bayerVal = 9.0 / 16.0;
+        else if (bIdx == 12) bayerVal = 15.0 / 16.0;
+        else if (bIdx == 13) bayerVal = 7.0 / 16.0;
+        else if (bIdx == 14) bayerVal = 13.0 / 16.0;
+        else bayerVal = 5.0 / 16.0;
+
+        float bnVal = hash21(gl_FragCoord.xy + vec2(cardIdx * 13.0, cardIdx * 29.0), u_seed + 311.0);
+        float ditherSignal = (mix(bnVal, bayerVal, 0.42) - 0.5) * (0.55 + 0.45 * sin(rawField * PI));
+        float finalField = clamp(rawField + ditherSignal * (0.085 / bevelSpan), 0.02, 0.98);
+        fieldMetric = finalField;
+
+        // Compute true 3D surface normals from the smooth 3D wave heightField for rich physical silk lighting
+        vec2 dH = clamp(vec2(dFdx(heightField), dFdy(heightField)) * (21.0 * max(u_ridgeSharpness, 0.45)), vec2(-1.8), vec2(1.8));
+        vec3 N = normalize(vec3(-dH.x, -dH.y, 1.0));
+        vec3 V = vec3(0.0, 0.0, 1.0);
+        vec3 LKey = normalize(vec3(-0.52 * cos(seedPhase * 0.5), 0.64, 0.56));
+        vec3 LFill = normalize(vec3(0.58, -0.52 * sin(seedPhase * 0.5 + 0.8), 0.62));
+        float diffKey = clamp(dot(N, LKey) * 0.5 + 0.5, 0.0, 1.0);
+        float diffFill = clamp(dot(N, LFill) * 0.5 + 0.5, 0.0, 1.0);
+        float specSilk = pow(max(dot(N, normalize(LKey + V)), 0.0), 14.0 + 10.0 * u_ridgeSharpness);
+        float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.4);
+
+        vec3 primaryCol = paletteSmooth(finalField, count);
+        vec3 crossCol = paletteSmooth(clamp(crossField + ditherSignal * 0.04, 0.03, 0.96), count);
+        vec3 wovenCol = mix(primaryCol, crossCol, 0.26);
+
+        // Perceptual Oklch chroma enrichment & iridescent grazing sheen
+        vec3 wLab = linearToOklab(toLinear(clamp(wovenCol, 0.0, 1.0)));
+        float curChroma = length(wLab.yz);
+        float midWindow = sin(clamp(wLab.x, 0.06, 0.94) * PI);
+        if (curChroma > 0.0005) {
+            float targetChroma = max(curChroma * (1.22 + 0.18 * midWindow), 0.08 * midWindow);
+            wLab.yz *= mix(1.0, targetChroma / curChroma, 0.86);
+        }
+        wLab.yz = rot2((fresnel * 0.28 + ribbonCrest * 0.16) * (0.6 + 0.4 * u_silkSheen)) * wLab.yz;
+        wLab.x = clamp(wLab.x * (0.92 + 0.14 * diffKey - 0.05 * (1.0 - diffFill)), 0.10, 0.93);
+        col = toSrgb(clamp(oklabToLinear(wLab), 0.0, 1.0));
+
+        vec3 pearlCrown = mix(c3, c4, 0.68);
+        float sheenMask = clamp((pow(ribbonCrest, 1.55) * 0.38 + specSilk * 0.34 + fresnel * 0.28) * u_silkSheen, 0.0, 0.65);
+        col = mix(col, pearlCrown, sheenMask);
+        ridgeGlow = (pow(ribbonCrest, 1.8) * 0.45 + specSilk * 0.32 + fresnel * 0.25) * u_silkSheen;
+    
+    }
+
+    // 3D Surface Normals, Studio Key/Fill Lighting & Schlick Fresnel Iridescence for Reference Modes 0..18
+    if (mode <= 18 && mode != 15) {
+        vec2 dM = clamp(vec2(dFdx(fieldMetric), dFdy(fieldMetric)) * (26.0 * max(u_ridgeSharpness, 0.5)), vec2(-1.9), vec2(1.9));
+        vec3 N0 = normalize(vec3(-dM.x, -dM.y, 1.0));
+        vec3 V0 = vec3(0.0, 0.0, 1.0);
+        vec3 L0 = normalize(vec3(-0.48 * cos(seedPhase * 0.5 + t * 0.35), 0.62, 0.62));
+        float diff0 = clamp(dot(N0, L0) * 0.5 + 0.5, 0.0, 1.0);
+        float spec0 = pow(max(dot(N0, normalize(L0 + V0)), 0.0), 14.0 + 10.0 * u_ridgeSharpness);
+        float fres0 = pow(1.0 - clamp(dot(N0, V0), 0.0, 1.0), 2.3);
+
+        vec3 mLab = linearToOklab(toLinear(clamp(col, 0.0, 1.0)));
+        float curC0 = length(mLab.yz);
+        float midW0 = sin(clamp(mLab.x, 0.04, 0.96) * PI);
+        if (curC0 > 0.0005) {
+            float targetC0 = max(curC0 * (1.24 + 0.18 * midW0), 0.088 * midW0);
+            mLab.yz *= mix(1.0, targetC0 / curC0, 0.86);
+        }
+        mLab.yz = rot2(fres0 * 0.26 * (0.6 + 0.4 * u_silkSheen)) * mLab.yz;
+        // Preserve deep chiaroscuro obsidian shadows (0.025 floor instead of washed-out 0.10)
+        float chiaroscuroCurve = mix(0.84, 1.08, smoothstep(0.18, 0.78, fieldMetric));
+        mLab.x = clamp(mLab.x * (0.90 + 0.16 * diff0) * chiaroscuroCurve, 0.025, 0.96);
+        col = toSrgb(clamp(oklabToLinear(mLab), 0.0, 1.0));
+        col = mix(col, mix(c3, c4, 0.72), clamp((spec0 * 0.38 + fres0 * 0.28) * u_silkSheen, 0.0, 0.64));
+    }
+
+    // Built-In Component 3D Optics: Native Cauchy Chromatic Split (u_dispersion), Caustic Rim (u_causticRim), Inner Glow (u_innerGlow), Valley Shadow Trench (u_valleyDepth)
+    if (u_dispersion > 0.01) {
+        if (mode >= 32 && mode <= 40) {
+            // Non-destructive 3D surface-normal chromatic prism split along pleat, contour, blade, shell, glass, metal, ASCII, holo, print & physics ridges
+            vec2 gradF = vec2(dFdx(fieldMetric), dFdy(fieldMetric)) * 18.0;
+            float edgeEnergy = clamp(length(gradF) + ridgeGlow * 1.35, 0.0, 1.5) * smoothstep(0.01, 0.08, fieldMetric);
+            float signedSlope = clamp((gradF.x + gradF.y) * 1.4, -1.0, 1.0);
+            vec3 warmPrism = mix(c3, vec3(1.0, 0.36, 0.14), 0.45);
+            vec3 coolPrism = mix(c2, vec3(0.14, 0.68, 1.0), 0.45);
+            vec3 prismShift = mix(coolPrism, warmPrism, signedSlope * 0.5 + 0.5);
+            col = clamp(mix(col, clamp(col * 0.72 + prismShift * 0.62, 0.0, 1.0), clamp(edgeEnergy * u_dispersion * 0.65, 0.0, 0.78)), 0.0, 1.0);
+        } else {
+            float cShift = u_dispersion * 0.12;
+            vec3 dispR = paletteSmooth(clamp(fieldMetric + cShift, 0.0, 1.0), count);
+            vec3 dispB = paletteSmooth(clamp(fieldMetric - cShift, 0.0, 1.0), count);
+            col = mix(col, vec3(dispR.r, col.g, dispB.b), clamp(u_dispersion * 0.65, 0.0, 0.85));
+        }
+    }
+
+    float rimEdge = exp(-pow((fieldMetric - 0.52) * (5.5 / max(u_bevelWidth, 0.3)), 2.0));
+    // Soft highlight headroom prevents additive ridgeGlow from clipping rich specular colors into flat white
+    vec3 highlightHeadroom = clamp(1.0 - col * 0.72, 0.12, 1.0);
+    float voidGuard = (mode == 40) ? smoothstep(0.015, 0.08, fieldMetric) : 1.0;
+    col += mix(c3, vec3(1.0), 0.42) * (ridgeGlow * 0.22 + rimEdge * (u_causticRim - 0.5) * 0.18) * highlightHeadroom * voidGuard;
+    col += mix(c2, c4, 0.6) * pow(fieldMetric, 2.2) * (u_innerGlow - 0.35) * 0.24 * highlightHeadroom * voidGuard;
+    if ((mode != 33 && mode != 40) || fieldMetric > 0.02) {
+        col *= mix(1.0, smoothstep(0.0, 0.42, fieldMetric + 0.15), clamp((u_valleyDepth - 0.25) * 0.65, 0.0, 0.85));
+    }
+    col += mix(c2, c4, 0.5) * mFlare * 0.22 * u_mousePush * highlightHeadroom;
+
+    // Mode 19 renders 3D Color Panels; Modes 0..18 apply native contour edges, diffusion blur, envelope fade & backdrop gradient
+    if (mode == 19) {
+        col = evalPaperShadersPanels(uv, aspect, t, count, col, fieldMetric);
+    } else {
+        if (u_blur > 0.01 && mode != 33) {
+            vec3 softCol = paletteSmooth(clamp(fieldMetric * 0.82 + 0.09, 0.0, 1.0), count);
+            col = mix(col, softCol, clamp(u_blur * 0.58, 0.0, 0.75));
+        }
+        if (abs(u_fadeIn - 1.0) > 0.01 || abs(u_fadeOut - 0.3) > 0.01) {
+            float envMod = smoothstep(max(0.0, (1.0 - u_fadeIn) * 0.45), max(0.25, 1.0 - (u_fadeOut - 0.3) * 0.45), fieldMetric);
+            col = mix(u_colorBack.rgb, col, clamp(envMod, 0.0, 1.0));
+        }
+        if (u_gradient > 0.01) {
+            float gSweep = clamp(0.5 + 0.5 * (rp.x * 0.45 + rp.y * 0.55), 0.0, 1.0);
+            col = mix(col, mix(u_colorBack.rgb, paletteSmooth(gSweep, count), 0.65), clamp(u_gradient * 0.75, 0.0, 0.85));
+        }
+        if (u_edges > 0.5) {
+            float isoPhase = fract(fieldMetric * 6.0);
+            float isoWire = exp(-pow(min(isoPhase, 1.0 - isoPhase) / (0.035 + u_blur * 0.04), 2.0));
+            vec3 wireTint = mix(c4, vec3(1.0), 0.45);
+            col += wireTint * isoWire * 0.65;
+        }
+    }
+
+    // Native Oklab Contrast, Saturation & Filmic Soft-Shoulder Exposure
+    float whiteStagePreserve = (mode == 15 || mode == 40) ? smoothstep(0.94, 0.996, dot(col, vec3(0.3333))) : 0.0;
+    vec3 lab = linearToOklab(toLinear(clamp(col, 0.0, 1.0)));
+    float centeredL = (lab.x - 0.5) * u_contrast;
+    float softL = 0.5 + 0.5 * tanh(centeredL * 1.85) / tanh(0.925);
+    lab.x = clamp(mix(centeredL + 0.5, softL, 0.62), 0.0, 1.0);
+    lab.yz *= u_saturation;
+    vec3 gradedLin = max(oklabToLinear(lab) * u_exposure, 0.0);
+    gradedLin = gradedLin / (1.0 + max(vec3(0.0), gradedLin - 0.76) * 0.48);
+    col = mix(toSrgb(clamp(gradedLin, 0.0, 1.0)), vec3(1.0), whiteStagePreserve);
+
+    // Optional juas.dev Post-FX & Mastering Pipeline (active ONLY when u_juasEnabled > 0.5)
+    if (juasActive > 0.5) {
+        if (u_juasChromaSplit > 0.01) {
+            float jSplit = u_juasChromaSplit * 0.14;
+            vec3 jR = paletteSmooth(clamp(fieldMetric + jSplit, 0.0, 1.0), count);
+            vec3 jB = paletteSmooth(clamp(fieldMetric - jSplit, 0.0, 1.0), count);
+            col = mix(col, vec3(jR.r, col.g, jB.b), clamp(u_juasChromaSplit * 0.6, 0.0, 0.85));
+        }
+        if (u_juasBloom > 0.01) {
+            float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            col += col * smoothstep(0.45, 0.95, luma) * u_juasBloom * 0.65;
+        }
+        vec3 jLab = linearToOklab(toLinear(clamp(col, 0.0, 1.0)));
+        float jChroma = length(jLab.yz) * u_juasVibrance;
+        float jHue = atan(jLab.z, jLab.y) + u_juasHueShift * 0.01745329;
+        jLab.yz = vec2(cos(jHue), sin(jHue)) * jChroma;
+        col = toSrgb(clamp(oklabToLinear(jLab), 0.0, 1.0));
+        col = pow(max(col, 0.0), vec3(1.0 / max(u_juasGamma, 0.2)));
+
+        if (u_juasPosterize >= 2.0) {
+            float steps = floor(u_juasPosterize);
+            col = floor(col * steps + 0.5) / steps;
+        }
+        if (u_juasHalftone > 0.01) {
+            vec2 hCell = fract(gl_FragCoord.xy / max(u_juasHalftonePitch, 1.5)) - 0.5;
+            float hDot = smoothstep(0.62, 0.22, length(hCell));
+            col *= mix(1.0, mix(0.78, 1.12, hDot), u_juasHalftone);
+        }
+        if (u_juasScanlines > 0.01) {
+            float scan = 0.5 + 0.5 * cos(gl_FragCoord.y * 2.094);
+            col *= mix(1.0, 0.78 + 0.28 * scan, u_juasScanlines);
+        }
+        if (u_juasVignette > 0.01) {
+            vec2 vuv = uv - 0.5;
+            float vig = exp(-dot(vuv, vuv) * u_juasVignette * 2.8);
+            col *= vig;
+        }
+    }
+
+    // Gradientora Tactile Grain (\"Adds subtle texture so gradients feel richer and less flat.\")
+    float totalGrainAmt = (u_grainEnabled > 0.5 ? u_grainAmount : 0.0) + (juasActive > 0.5 ? u_juasGrain * 0.75 : 0.0);
+    if (totalGrainAmt > 0.001) {
+        col = applyGradientoraGrain(col, gl_FragCoord.xy, clamp(totalGrainAmt, 0.0, 1.0));
+    }
+
+    col += (blueNoise(gl_FragCoord.xy, floor(t * 24.0)) - 0.5) / 255.0;
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+
+
+#undef main
+#undef v_uv
+
+float _sg_hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float _sg_vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(_sg_hash21(i), _sg_hash21(i + vec2(1.0, 0.0)), u.x),
+    mix(_sg_hash21(i + vec2(0.0, 1.0)), _sg_hash21(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float _sg_fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    v += a * _sg_vnoise(p);
+    p = rot * p * 2.04 + vec2(1.7, 3.1);
+    a *= 0.5;
+  }
+  return v;
+}
+
+vec2 _sg_originPoint(int originId) {
+  if (originId == 1) return vec2(0.5, 0.05);
+  if (originId == 2) return vec2(0.5, 0.95);
+  if (originId == 3) return vec2(0.05, 0.5);
+  if (originId == 4) return vec2(0.95, 0.5);
+  if (originId == 5) return vec2(0.10, 0.10);
+  if (originId == 6) return vec2(0.90, 0.90);
+  return vec2(0.5, 0.5);
+}
+
+float _sg_dirSweep(vec2 uv, int originId) {
+  if (originId == 1) return uv.y;
+  if (originId == 2) return 1.0 - uv.y;
+  if (originId == 3) return uv.x;
+  if (originId == 4) return 1.0 - uv.x;
+  if (originId == 5) return (uv.x + uv.y) * 0.5;
+  if (originId == 6) return (2.0 - uv.x - uv.y) * 0.5;
+  return length((uv - 0.5) * vec2(1.0, 1.0)) * 1.414;
+}
+
+void main() {
+  float enterHide = clamp(u_transEnterHide, 0.0, 1.0);
+  float exitProg = clamp(u_transExitProgress, 0.0, 1.0);
+  bool isTransitionActive = (enterHide > 0.0005 || exitProg > 0.0005);
+
+  vec2 uvWork = v_uv;
+  float vis = 1.0;
+  float rimGlow = 0.0;
+  vec2 chromaShift = vec2(0.0);
+
+  if (isTransitionActive) {
+    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+    float inten = clamp(u_transIntensity > 0.01 ? u_transIntensity : 1.0, 0.25, 1.5);
+    int originId = int(floor(u_transOrigin + 0.5));
+    vec2 originPt = _sg_originPoint(originId);
+    vec2 pAsp = (v_uv - originPt) * vec2(aspect, 1.0);
+    float dist = length(pAsp);
+    vec2 farCorner = max(originPt, 1.0 - originPt) * vec2(aspect, 1.0);
+    float maxDist = max(length(farCorner), 0.72);
+    float dirC = _sg_dirSweep(v_uv, originId);
+
+    // === PHASE A: GPU ENTER ANIMATION (16 distinct styles) ===
+    if (enterHide > 0.0005) {
+    float p = 1.0 - enterHide; // 0 -> 1
+    int st = int(floor(u_transEnterStyle + 0.5));
+
+    if (st <= 1) {
+      // 1. Editorial Veil Fade
+      uvWork = (v_uv - 0.5) * mix(1.06, 1.0, p) + 0.5;
+      float vig = smoothstep(maxDist * mix(0.25, 1.45, p), 0.0, dist);
+      vis = p * mix(0.7, 1.0, vig);
+    } else if (st == 2) {
+      // 2. Iris Aperture Bloom
+      float r = mix(-0.04, maxDist * 1.25, p);
+      float edge = smoothstep(r + 0.14, r - 0.05, dist);
+      float lensWarp = (1.0 - p) * 0.14 * inten * exp(-dist * 2.2);
+      uvWork = v_uv - (v_uv - originPt) * lensWarp;
+      vis = edge;
+      rimGlow = exp(-abs(dist - r) * 18.0) * sin(p * 3.14159) * 0.45 * inten;
+    } else if (st == 3) {
+      // 3. Velvet Curtain Sweep
+      float edgePos = mix(-0.15, 1.18, p);
+      float stretch = (1.0 - p) * 0.08 * inten;
+      uvWork = v_uv + vec2(0.0, (originId == 2 ? -stretch : stretch));
+      vis = smoothstep(edgePos + 0.14, edgePos - 0.06, dirC);
+      rimGlow = exp(-abs(dirC - edgePos) * 20.0) * sin(p * 3.14159) * 0.30 * inten;
+    } else if (st == 4) {
+      // 4. Cinematic Depth Emerge
+      float zoom = mix(1.42 * inten, 1.0, p);
+      uvWork = (v_uv - 0.5) / max(zoom, 0.5) + 0.5;
+      vis = smoothstep(0.0, 0.85, p);
+    } else if (st == 5) {
+      // 5. Organic Silk Dissolve
+      float n = _sg_fbm(v_uv * vec2(aspect * 2.8, 2.8) + vec2(0.0, -p * 0.6));
+      float field = n * 0.68 + (dist / max(maxDist, 0.1)) * 0.32;
+      float thr = mix(-0.12, 1.16, p);
+      vis = smoothstep(field - 0.12, field + 0.10, thr);
+      uvWork = v_uv + (n - 0.5) * (1.0 - p) * 0.06 * inten;
+      rimGlow = exp(-abs(field - thr) * 14.0) * sin(p * 3.14159) * 0.32 * inten;
+    } else if (st == 6) {
+      // 6. Chromatic Prism Focus
+      float sep = (1.0 - p) * 0.055 * inten;
+      chromaShift = vec2(sep, sep * 0.35);
+      uvWork = (v_uv - 0.5) * mix(1.12, 1.0, p) + 0.5;
+      vis = smoothstep(0.0, 0.78, p);
+      rimGlow = (1.0 - p) * 0.18 * inten;
+    } else if (st == 7) {
+      // 7. Prism Slit Ignition
+      float diag = abs((v_uv.x - 0.5) * 0.72 - (v_uv.y - 0.5) * 0.69);
+      float slitW = mix(0.0, 0.95, p * p);
+      vis = smoothstep(slitW + 0.08, slitW - 0.02, diag);
+      chromaShift = vec2((1.0 - p) * 0.04 * inten, -(1.0 - p) * 0.025 * inten);
+      rimGlow = exp(-abs(diag - slitW) * 28.0) * sin(p * 3.14159) * 0.75 * inten;
+    } else if (st == 8) {
+      // 8. Accordion Pleat Unfold
+      float ribs = 10.0;
+      float cell = fract(v_uv.x * ribs);
+      float idx = floor(v_uv.x * ribs) / ribs;
+      float localP = clamp((p * 1.45 - idx * 0.45), 0.0, 1.0);
+      float fanMask = smoothstep(localP + 0.08, localP - 0.04, abs(cell - 0.5) * 2.0);
+      uvWork = vec2(v_uv.x + (cell - 0.5) * (1.0 - localP) * 0.08 * inten, v_uv.y);
+      vis = fanMask * smoothstep(0.0, 0.25, p);
+      rimGlow = exp(-abs(abs(cell - 0.5) * 2.0 - localP) * 18.0) * (1.0 - localP) * 0.35 * inten;
+    } else if (st == 9) {
+      // 9. Fluted Glass Shutter
+      float flutes = 16.0;
+      float slat = fract(v_uv.x * flutes);
+      float idx = floor(v_uv.x * flutes) / flutes;
+      float localP = clamp(p * 1.4 - idx * 0.4, 0.0, 1.0);
+      float refr = (slat - 0.5) * (1.0 - localP) * 0.12 * inten;
+      uvWork = vec2(v_uv.x + refr, v_uv.y);
+      vis = smoothstep(localP + 0.06, localP - 0.02, slat);
+      rimGlow = exp(-abs(slat - localP) * 24.0) * sin(localP * 3.14159) * 0.42 * inten;
+    } else if (st == 10) {
+      // 10. Fresnel Ring Pulse
+      float ringF = fract(dist * 7.0 - p * 1.5);
+      float waveR = mix(-0.1, maxDist * 1.35, p);
+      float rMask = smoothstep(waveR + 0.18, waveR - 0.06, dist);
+      float stepBand = smoothstep(0.0, 1.0, p * 1.25 - ringF * 0.25);
+      uvWork = v_uv + normalize(pAsp + 1e-4) * (ringF - 0.5) * (1.0 - p) * 0.04 * inten;
+      vis = rMask * stepBand;
+      rimGlow = exp(-abs(dist - waveR) * 16.0) * sin(p * 3.14159) * 0.55 * inten;
+    } else if (st == 11) {
+      // 11. Liquid Mercury Sweep
+      float wave = sin(v_uv.y * 6.0 + p * 4.0) * 0.06 * inten;
+      float edge = mix(-0.18, 1.22, p);
+      float coord = dirC + wave;
+      uvWork = v_uv + vec2(cos(v_uv.y * 5.0) * 0.04, 0.0) * (1.0 - p) * inten;
+      vis = smoothstep(edge + 0.10, edge - 0.03, coord);
+      rimGlow = exp(-abs(coord - edge) * 26.0) * sin(p * 3.14159) * 0.72 * inten;
+    } else if (st == 12) {
+      // 12. LED Matrix Scanline Boot
+      vec2 grid = floor(v_uv * vec2(28.0 * aspect, 28.0));
+      vec2 cellUv = fract(v_uv * vec2(28.0 * aspect, 28.0)) - 0.5;
+      float cellRand = _sg_hash21(grid) * 0.26;
+      float rowScan = (originId == 2 ? 1.0 - v_uv.y : v_uv.y) * 0.74 + cellRand;
+      float cellOn = smoothstep(rowScan - 0.06, rowScan + 0.08, p * 1.12);
+      float sq = smoothstep(0.49, 0.36, max(abs(cellUv.x), abs(cellUv.y)));
+      vis = mix(cellOn * sq, cellOn, smoothstep(0.65, 1.0, p));
+      rimGlow = exp(-abs(rowScan - p * 1.05) * 22.0) * sq * sin(p * 3.14159) * 0.50 * inten;
+    } else if (st == 13) {
+      // 13. Solar Corona Ignition
+      float r = mix(0.05, maxDist * 1.25, p);
+      float arc = dist - r;
+      uvWork = (v_uv - originPt) * mix(0.88, 1.0, p) + originPt;
+      vis = smoothstep(0.18, -0.06, arc);
+      rimGlow = exp(-abs(arc) * 14.0) * sin(p * 3.14159) * 0.85 * inten;
+    } else if (st == 14) {
+      // 14. Caustic Ripple Rise
+      float rip = sin(v_uv.x * 16.0 + p * 7.0) * 0.035 + cos(v_uv.x * 9.0 - p * 5.0) * 0.025;
+      float edge = mix(-0.14, 1.18, p);
+      uvWork = v_uv + vec2(rip * (1.0 - p) * inten, (1.0 - p) * 0.05 * inten);
+      vis = smoothstep(edge + 0.12, edge - 0.04, v_uv.y + rip);
+      rimGlow = exp(-abs((v_uv.y + rip) - edge) * 22.0) * sin(p * 3.14159) * 0.55 * inten;
+    } else if (st == 15) {
+      // 15. Letterpress Ink Impression
+      float grain = _sg_vnoise(v_uv * vec2(aspect * 38.0, 38.0));
+      float sweep = dirC * 0.45 + grain * 0.55;
+      float thr = mix(-0.08, 1.12, p);
+      uvWork = v_uv + vec2(0.0, (1.0 - p) * 0.025 * inten);
+      vis = smoothstep(sweep - 0.10, sweep + 0.06, thr);
+    } else {
+      // 16. Cymatic Wave Resonance
+      float k = 3.14159 * 4.0;
+      float nodal = abs(cos(pAsp.x * k) * cos(pAsp.y * k));
+      float wave = mix(nodal, 0.0, p);
+      uvWork = v_uv + sin(pAsp * 12.0) * (1.0 - p) * 0.025 * inten;
+      vis = smoothstep(wave - 0.15, wave + 0.12, p * 1.18);
+      rimGlow = exp(-abs(nodal - p) * 16.0) * sin(p * 3.14159) * 0.45 * inten;
+    }
+  }
+
+  // === PHASE B: DUAL-TYPE GPU ENDING ANIMATION ===
+  if (exitProg > 0.0005) {
+    float e = exitProg; // 0 -> 1
+    int exitType = int(floor(u_transExitType + 0.5));
+    int st = int(floor(u_transExitStyle + 0.5));
+    float exitVis = 1.0;
+
+    if (exitType == 0) {
+      // --- TYPE 1: NORMAL / TIMED EXIT (16 styles) ---
+      if (st <= 1) {
+        // 1. Velocity Veil Fade
+        uvWork = (uvWork - 0.5) * mix(1.0, 0.94, e) + 0.5;
+        exitVis = 1.0 - smoothstep(0.05, 1.0, e);
+      } else if (st == 2) {
+        // 2. Iris Aperture Close
+        float r = mix(maxDist * 1.25, -0.05, e);
+        exitVis = smoothstep(r + 0.12, r - 0.04, dist);
+        uvWork = uvWork + (v_uv - originPt) * e * 0.10 * inten;
+        rimGlow += exp(-abs(dist - r) * 18.0) * sin(e * 3.14159) * 0.45 * inten;
+      } else if (st == 3) {
+        // 3. Directional Curtain Close
+        float edgePos = mix(-0.15, 1.18, e);
+        exitVis = smoothstep(edgePos - 0.06, edgePos + 0.14, dirC);
+        rimGlow += exp(-abs(dirC - edgePos) * 20.0) * sin(e * 3.14159) * 0.30 * inten;
+      } else if (st == 4) {
+        // 4. Depth Dolly Recede
+        float zoom = mix(1.0, 0.65, e * inten * 0.75);
+        uvWork = (uvWork - 0.5) / max(zoom, 0.35) + 0.5;
+        exitVis = (1.0 - e) * smoothstep(maxDist * mix(1.4, 0.2, e), 0.0, dist);
+      } else if (st == 5) {
+        // 5. Liquid Silk Vaporize
+        float n = _sg_fbm(v_uv * vec2(aspect * 3.2, 3.2) + vec2(0.0, e * 0.9));
+        float thr = mix(-0.12, 1.14, e);
+        exitVis = 1.0 - smoothstep(n - 0.10, n + 0.10, thr);
+        uvWork += (n - 0.5) * e * 0.07 * inten;
+        rimGlow += exp(-abs(n - thr) * 16.0) * sin(e * 3.14159) * 0.35 * inten;
+      } else if (st == 6) {
+        // 6. Chromatic Prism Drift
+        float sep = e * 0.065 * inten;
+        chromaShift += vec2(sep, -sep * 0.4);
+        exitVis = 1.0 - smoothstep(0.15, 1.0, e);
+      } else if (st == 7) {
+        // 7. Laser Slit Extinguish
+        float diag = abs((v_uv.x - 0.5) * 0.72 - (v_uv.y - 0.5) * 0.69);
+        float slitW = mix(0.95, 0.0, pow(e, 0.75));
+        exitVis = smoothstep(slitW + 0.06, slitW - 0.02, diag) * (1.0 - smoothstep(0.86, 1.0, e));
+        chromaShift += vec2(e * 0.035 * inten, 0.0);
+        rimGlow += exp(-abs(diag - slitW) * 30.0) * sin(e * 3.14159) * 0.80 * inten;
+      } else if (st == 8) {
+        // 8. Accordion Pleat Fold
+        float ribs = 10.0;
+        float cell = fract(v_uv.x * ribs);
+        float idx = floor(v_uv.x * ribs) / ribs;
+        float localE = clamp(e * 1.4 - idx * 0.4, 0.0, 1.0);
+        exitVis = smoothstep(1.0 - localE + 0.06, 1.0 - localE - 0.04, abs(cell - 0.5) * 2.0);
+        uvWork.x += (cell - 0.5) * localE * 0.08 * inten;
+      } else if (st == 9) {
+        // 9. Glass Louver Shut
+        float flutes = 16.0;
+        float slat = fract(v_uv.x * flutes);
+        float idx = floor(v_uv.x * flutes) / flutes;
+        float localE = clamp(e * 1.38 - idx * 0.38, 0.0, 1.0);
+        uvWork.x += (slat - 0.5) * localE * 0.13 * inten;
+        exitVis = smoothstep(localE - 0.03, localE + 0.06, slat);
+        rimGlow += exp(-abs(slat - localE) * 24.0) * sin(localE * 3.14159) * 0.42 * inten;
+      } else if (st == 10) {
+        // 10. Fresnel Ring Collapse
+        float r = mix(maxDist * 1.3, -0.08, e);
+        float ringF = fract(dist * 7.0 + e * 2.0);
+        exitVis = smoothstep(r + 0.14, r - 0.04, dist) * (1.0 - e * 0.35 * ringF);
+        rimGlow += exp(-abs(dist - r) * 18.0) * sin(e * 3.14159) * 0.58 * inten;
+      } else if (st == 11) {
+        // 11. Mercury Specular Ebb
+        float wave = sin(v_uv.y * 6.5 - e * 4.5) * 0.055 * inten;
+        float edge = mix(-0.15, 1.20, e);
+        exitVis = smoothstep(edge - 0.04, edge + 0.10, dirC + wave);
+        rimGlow += exp(-abs((dirC + wave) - edge) * 24.0) * sin(e * 3.14159) * 0.65 * inten;
+      } else if (st == 12) {
+        // 12. LED Matrix Power-Down
+        vec2 grid = floor(v_uv * vec2(28.0 * aspect, 28.0));
+        vec2 cellUv = fract(v_uv * vec2(28.0 * aspect, 28.0)) - 0.5;
+        float rowScan = (1.0 - v_uv.y) * 0.72 + _sg_hash21(grid) * 0.28;
+        float cellAlive = 1.0 - smoothstep(rowScan - 0.06, rowScan + 0.08, e * 1.12);
+        float sq = smoothstep(0.49, 0.35, max(abs(cellUv.x), abs(cellUv.y)));
+        exitVis = mix(cellAlive, cellAlive * sq, smoothstep(0.0, 0.35, e));
+        rimGlow += exp(-abs(rowScan - e * 1.05) * 20.0) * sq * sin(e * 3.14159) * 0.45 * inten;
+      } else if (st == 13) {
+        // 13. Eclipse Horizon Dim
+        float shadowR = mix(-0.08, maxDist * 1.35, e);
+        float dShadow = length((v_uv - vec2(0.5, 0.48)) * vec2(aspect, 1.0));
+        exitVis = smoothstep(shadowR - 0.04, shadowR + 0.14, dShadow);
+        rimGlow += exp(-abs(dShadow - shadowR) * 16.0) * sin(e * 3.14159) * 0.75 * inten;
+      } else if (st == 14) {
+        // 14. Caustic Tide Recede
+        float rip = sin(v_uv.x * 15.0 - e * 6.0) * 0.035;
+        float tide = mix(1.16, -0.14, e);
+        uvWork.y += e * 0.08 * inten;
+        exitVis = smoothstep(tide + 0.10, tide - 0.04, v_uv.y + rip);
+        rimGlow += exp(-abs((v_uv.y + rip) - tide) * 20.0) * sin(e * 3.14159) * 0.50 * inten;
+      } else if (st == 15) {
+        // 15. Print Plate Lift
+        float grain = _sg_vnoise(v_uv * vec2(aspect * 36.0, 36.0));
+        float field = (1.0 - dirC) * 0.45 + grain * 0.55;
+        exitVis = 1.0 - smoothstep(field - 0.08, field + 0.08, e * 1.14);
+      } else {
+        // 16. Harmonic Wave Dampen
+        float nodal = abs(cos(pAsp.x * 12.56) * cos(pAsp.y * 12.56));
+        uvWork += sin(pAsp * 10.0) * e * 0.03 * inten;
+        exitVis = 1.0 - smoothstep(nodal - 0.15, nodal + 0.15, e * 1.25);
+      }
+    } else {
+      // --- TYPE 2: SCROLL-TO-NEXT-SECTION HANDOFF (12 dedicated scroll styles) ---
+      if (st <= 1) {
+        // 1. Parallax Veil Lift — shader glides upward with momentum as next section rises from bottom
+        float lift = e * 1.15;
+        uvWork.y = v_uv.y - e * 0.24 * inten;
+        exitVis = smoothstep(lift - 0.14, lift + 0.06, v_uv.y);
+        rimGlow += exp(-abs(v_uv.y - lift) * 18.0) * sin(e * 3.14159) * 0.32 * inten;
+      } else if (st == 2) {
+        // 2. Depth Portal Zoom — camera dives into center opening portal into the next section
+        float zoom = mix(1.0, 1.48 * inten, e);
+        uvWork = (v_uv - 0.5) / max(zoom, 0.5) + 0.5;
+        float portalR = mix(-0.04, maxDist * 1.08, pow(e, 1.15));
+        exitVis = smoothstep(portalR - 0.05, portalR + 0.10, dist);
+        rimGlow += exp(-abs(dist - portalR) * 20.0) * sin(e * 3.14159) * 0.65 * inten;
+      } else if (st == 3) {
+        // 3. 3D Horizon Fold — compresses upward into a perspective horizon band
+        float foldLine = mix(-0.04, 1.08, e);
+        float persp = 1.0 + e * 0.45 * inten * (1.0 - v_uv.y);
+        uvWork = vec2((v_uv.x - 0.5) * persp + 0.5, (v_uv.y - foldLine) / max(1.0 - e * 0.65, 0.2));
+        exitVis = smoothstep(foldLine - 0.05, foldLine + 0.09, v_uv.y) * (1.0 - smoothstep(0.88, 1.0, e));
+        rimGlow += exp(-abs(v_uv.y - foldLine) * 26.0) * sin(e * 3.14159) * 0.55 * inten;
+      } else if (st == 4) {
+        // 4. Atmospheric Cross-Dissolve
+        uvWork = (v_uv - 0.5) * mix(1.0, 1.08, e) + 0.5;
+        exitVis = 1.0 - smoothstep(0.0, 1.0, e);
+      } else if (st == 5) {
+        // 5. Chromatic Split Curtain — parts left & right from center seam
+        float halfDist = abs(v_uv.x - 0.5) * 2.0;
+        float gap = mix(-0.06, 1.12, e);
+        float side = sign(v_uv.x - 0.5);
+        uvWork.x = v_uv.x - side * e * 0.18 * inten;
+        chromaShift += vec2(side * e * 0.032 * inten, 0.0);
+        exitVis = smoothstep(gap - 0.05, gap + 0.09, halfDist);
+        rimGlow += exp(-abs(halfDist - gap) * 24.0) * sin(e * 3.14159) * 0.55 * inten;
+      } else if (st == 6) {
+        // 6. Liquid Melt Handoff — organic wave-curved melt rises from bottom
+        float meltWave = _sg_fbm(vec2(v_uv.x * aspect * 2.6, v_uv.y * 2.2 - e * 1.4)) * 0.24 * inten;
+        float edge = mix(-0.18, 1.24, e);
+        uvWork.y = v_uv.y - e * 0.14 * inten;
+        exitVis = smoothstep(edge - 0.08, edge + 0.08, v_uv.y + meltWave);
+        rimGlow += exp(-abs((v_uv.y + meltWave) - edge) * 20.0) * sin(e * 3.14159) * 0.48 * inten;
+      } else if (st == 7) {
+        // 7. Fluted Glass Louver Wipe — architectural glass slats open with scroll
+        float flutes = 14.0;
+        float slat = fract(v_uv.x * flutes);
+        float idx = floor(v_uv.x * flutes) / flutes;
+        float localE = clamp(e * 1.35 - idx * 0.35, 0.0, 1.0);
+        uvWork.x += (slat - 0.5) * localE * 0.14 * inten;
+        exitVis = smoothstep(localE - 0.03, localE + 0.06, slat);
+        rimGlow += exp(-abs(slat - localE) * 24.0) * sin(localE * 3.14159) * 0.48 * inten;
+      } else if (st == 8) {
+        // 8. Optical Iris Peel — concentric Fresnel aperture peels open on scroll
+        float peelR = mix(-0.04, maxDist * 1.08, pow(e, 1.08));
+        float ring = sin(dist * 24.0 - e * 8.0) * 0.015 * inten;
+        uvWork = v_uv + normalize(pAsp + 1e-4) * ring * e;
+        exitVis = smoothstep(peelR - 0.04, peelR + 0.10, dist);
+        rimGlow += exp(-abs(dist - peelR) * 22.0) * sin(e * 3.14159) * 0.62 * inten;
+      } else if (st == 9) {
+        // 9. LED Matrix Scanline Sweep — square LED tiles sweep away bottom-to-top
+        vec2 grid = floor(v_uv * vec2(26.0 * aspect, 26.0));
+        vec2 cellUv = fract(v_uv * vec2(26.0 * aspect, 26.0)) - 0.5;
+        float scan = v_uv.y * 0.76 + _sg_hash21(grid) * 0.24;
+        float alive = smoothstep(e * 1.14 - 0.08, e * 1.14 + 0.06, scan);
+        float sq = smoothstep(0.49, 0.35, max(abs(cellUv.x), abs(cellUv.y)));
+        exitVis = mix(alive, alive * sq, smoothstep(0.0, 0.25, e));
+        rimGlow += exp(-abs(scan - e * 1.08) * 22.0) * sq * sin(e * 3.14159) * 0.55 * inten;
+      } else if (st == 10) {
+        // 10. Accordion Pleat Retract — architectural pleats gather upward on scroll
+        float bands = 8.0;
+        float bandFrac = fract(v_uv.y * bands);
+        float bandIdx = floor(v_uv.y * bands) / bands;
+        float localE = clamp(e * 1.42 - bandIdx * 0.42, 0.0, 1.0);
+        uvWork.y -= localE * 0.16 * inten;
+        exitVis = smoothstep(localE - 0.04, localE + 0.07, bandFrac);
+        rimGlow += exp(-abs(bandFrac - localE) * 20.0) * sin(localE * 3.14159) * 0.40 * inten;
+      } else if (st == 11) {
+        // 11. Diagonal Prism Beam Wipe — angled spectral beam sweeps across viewport
+        float diag = (v_uv.x * 0.62 + v_uv.y * 0.78);
+        float edge = mix(-0.15, 1.55, e);
+        chromaShift += vec2(e * 0.03 * inten, -e * 0.02 * inten);
+        exitVis = smoothstep(edge - 0.06, edge + 0.10, diag);
+        rimGlow += exp(-abs(diag - edge) * 24.0) * sin(e * 3.14159) * 0.78 * inten;
+      } else {
+        // 12. Caustic Ripple Submerge — harmonic wave front washes upward into next section
+        float wave = sin(v_uv.x * 14.0 + e * 7.0) * 0.045 * inten + cos(v_uv.x * 7.0 - e * 4.0) * 0.025;
+        float edge = mix(-0.16, 1.22, e);
+        uvWork.y = v_uv.y - e * 0.18 * inten + wave * 0.35;
+        exitVis = smoothstep(edge - 0.07, edge + 0.09, v_uv.y + wave);
+        rimGlow += exp(-abs((v_uv.y + wave) - edge) * 20.0) * sin(e * 3.14159) * 0.58 * inten;
+      }
+    }
+
+    vis *= exitVis;
+  }
+  }
+
+  // Single invocation of _sg_shaderMain() keeps GLSL compilation 4x faster across all 212 templates
+  _sg_uv = isTransitionActive ? clamp(uvWork, vec2(0.001), vec2(0.999)) : v_uv;
+  _sg_shaderMain();
+  if (!isTransitionActive) {
+    return;
+  }
+
+  vec3 col = fragColor.rgb;
+
+  // Single-pass GPU spectral dispersion via WebGL2 screen-space hardware derivatives
+  if (length(chromaShift) > 0.0005) {
+    vec2 pxShift = chromaShift * u_resolution * 0.42;
+    vec3 dx = dFdx(col);
+    vec3 dy = dFdy(col);
+    vec3 delta = clamp(dx * pxShift.x + dy * pxShift.y, vec3(-0.42), vec3(0.42));
+    col = clamp(vec3(col.r + delta.r * 1.45, col.g, col.b - delta.b * 1.45), 0.0, 1.0);
+  }
+
+  vec3 backdrop = u_transBgColor.a > 0.01 ? u_transBgColor.rgb : vec3(0.024, 0.024, 0.035);
+  vec3 rimTint = mix(vec3(0.86, 0.90, 1.0), col + vec3(0.35), 0.55);
+  vec3 finalCol = mix(backdrop, col, clamp(vis, 0.0, 1.0)) + rimTint * clamp(rimGlow, 0.0, 1.1) * (0.25 + 0.75 * clamp(vis, 0.0, 1.0));
+  fragColor = vec4(finalCol, 1.0);
+}
+";
+
+const DEFAULT_SCALAR_UNIFORMS: Record<string, number> = {
+  "u_colorCount": 5,
+  "u_grainEnabled": 1,
+  "u_grainAmount": 0.28,
+  "u_density": 1.6,
+  "u_angle1": 0,
+  "u_angle2": 0,
+  "u_length": 1.1,
+  "u_edges": 0,
+  "u_blur": 0,
+  "u_fadeIn": 1,
+  "u_fadeOut": 0.3,
+  "u_gradient": 0,
+  "u_rotation": 0,
+  "u_offsetX": 0,
+  "u_offsetY": 0,
+  "u_loop": 22,
+  "u_seed": 3519,
+  "u_speed": 0.78,
+  "u_scale": 0.99,
+  "u_waveAngle": -2,
+  "u_distBias": -0.18,
+  "u_centerBiasX": 0,
+  "u_aspectStretch": 1,
+  "u_fluteCurve": 1,
+  "u_waveFreq": 1.53,
+  "u_waveFreqX": 1,
+  "u_waveFreqY": 1,
+  "u_waveAmplitude": 1,
+  "u_pleatHarmonics": 1,
+  "u_ridgeSharpness": 1,
+  "u_turbAmp": 0.67,
+  "u_turbFreq": 1,
+  "u_turbIter": 4,
+  "u_warp": 0.5,
+  "u_valleyDepth": 0.25,
+  "u_silkSheen": 0.84,
+  "u_causticRim": 0.65,
+  "u_bevelWidth": 1,
+  "u_dispersion": 0,
+  "u_innerGlow": 0.35,
+  "u_mousePush": 0.75,
+  "u_mouseRadius": 0.65,
+  "u_contrast": 1.15,
+  "u_saturation": 1.22,
+  "u_exposure": 1.08,
+  "u_juasEnabled": 0,
+  "u_juasTimeSpeed": 1,
+  "u_juasTimeOffset": 0,
+  "u_juasZoom": 1,
+  "u_juasRotate": 0,
+  "u_juasPanX": 0,
+  "u_juasPanY": 0,
+  "u_juasKaleido": 0,
+  "u_juasPolarWrap": 0,
+  "u_juasRippleAmp": 0,
+  "u_juasRippleFreq": 6,
+  "u_juasPixelate": 0,
+  "u_juasGlitch": 0,
+  "u_juasChromaSplit": 0.22,
+  "u_juasHalftone": 0,
+  "u_juasHalftonePitch": 3.5,
+  "u_juasScanlines": 0,
+  "u_juasGrain": 0.14,
+  "u_juasVignette": 0.28,
+  "u_juasBloom": 0.25,
+  "u_juasHueShift": 0,
+  "u_juasVibrance": 1.12,
+  "u_juasGamma": 1,
+  "u_juasPosterize": 0
+};
+
+const DEFAULT_COLOR_UNIFORMS: Record<string, string> = {
+  "u_colorBack": "#1a0a0c"
+};
+
+const DEFAULT_PALETTE_HEX: string[] = [
+  "#1a0a0c",
+  "#761c18",
+  "#c6402a",
+  "#f68a44",
+  "#ffe2b8"
+];
+
+export const DEFAULT_PROPS: Record<string, unknown> = {
+  "colors": [
+    "#1a0a0c",
+    "#761c18",
+    "#c6402a",
+    "#f68a44",
+    "#ffe2b8"
+  ],
+  "u_colors": [
+    "#1a0a0c",
+    "#761c18",
+    "#c6402a",
+    "#f68a44",
+    "#ffe2b8"
+  ],
+  "colorCount": 5,
+  "u_colorCount": 5,
+  "colorBack": "#1a0a0c",
+  "u_colorBack": "#1a0a0c",
+  "grainEnabled": true,
+  "u_grainEnabled": true,
+  "grainAmount": 0.28,
+  "u_grainAmount": 0.28,
+  "density": 1.6,
+  "u_density": 1.6,
+  "angle1": 0,
+  "u_angle1": 0,
+  "angle2": 0,
+  "u_angle2": 0,
+  "length": 1.1,
+  "u_length": 1.1,
+  "edges": false,
+  "u_edges": false,
+  "blur": 0,
+  "u_blur": 0,
+  "fadeIn": 1,
+  "u_fadeIn": 1,
+  "fadeOut": 0.3,
+  "u_fadeOut": 0.3,
+  "gradient": 0,
+  "u_gradient": 0,
+  "rotation": 0,
+  "u_rotation": 0,
+  "offsetX": 0,
+  "u_offsetX": 0,
+  "offsetY": 0,
+  "u_offsetY": 0,
+  "loop": 22,
+  "u_loop": 22,
+  "seed": 3519,
+  "u_seed": 3519,
+  "speed": 0.78,
+  "u_speed": 0.78,
+  "scale": 0.99,
+  "u_scale": 0.99,
+  "waveAngle": -2,
+  "u_waveAngle": -2,
+  "distBias": -0.18,
+  "u_distBias": -0.18,
+  "centerBiasX": 0,
+  "u_centerBiasX": 0,
+  "aspectStretch": 1,
+  "u_aspectStretch": 1,
+  "fluteCurve": 1,
+  "u_fluteCurve": 1,
+  "waveFreq": 1.53,
+  "u_waveFreq": 1.53,
+  "waveFreqX": 1,
+  "u_waveFreqX": 1,
+  "waveFreqY": 1,
+  "u_waveFreqY": 1,
+  "waveAmplitude": 1,
+  "u_waveAmplitude": 1,
+  "pleatHarmonics": 1,
+  "u_pleatHarmonics": 1,
+  "ridgeSharpness": 1,
+  "u_ridgeSharpness": 1,
+  "turbAmp": 0.67,
+  "u_turbAmp": 0.67,
+  "turbFreq": 1,
+  "u_turbFreq": 1,
+  "turbIter": 4,
+  "u_turbIter": 4,
+  "warp": 0.5,
+  "u_warp": 0.5,
+  "valleyDepth": 0.25,
+  "u_valleyDepth": 0.25,
+  "silkSheen": 0.84,
+  "u_silkSheen": 0.84,
+  "causticRim": 0.65,
+  "u_causticRim": 0.65,
+  "bevelWidth": 1,
+  "u_bevelWidth": 1,
+  "dispersion": 0,
+  "u_dispersion": 0,
+  "innerGlow": 0.35,
+  "u_innerGlow": 0.35,
+  "mousePush": 0.75,
+  "u_mousePush": 0.75,
+  "mouseRadius": 0.65,
+  "u_mouseRadius": 0.65,
+  "contrast": 1.15,
+  "u_contrast": 1.15,
+  "saturation": 1.22,
+  "u_saturation": 1.22,
+  "exposure": 1.08,
+  "u_exposure": 1.08,
+  "juasEnabled": false,
+  "u_juasEnabled": false,
+  "juasTimeSpeed": 1,
+  "u_juasTimeSpeed": 1,
+  "juasTimeOffset": 0,
+  "u_juasTimeOffset": 0,
+  "juasZoom": 1,
+  "u_juasZoom": 1,
+  "juasRotate": 0,
+  "u_juasRotate": 0,
+  "juasPanX": 0,
+  "u_juasPanX": 0,
+  "juasPanY": 0,
+  "u_juasPanY": 0,
+  "juasKaleido": 0,
+  "u_juasKaleido": 0,
+  "juasPolarWrap": 0,
+  "u_juasPolarWrap": 0,
+  "juasRippleAmp": 0,
+  "u_juasRippleAmp": 0,
+  "juasRippleFreq": 6,
+  "u_juasRippleFreq": 6,
+  "juasPixelate": 0,
+  "u_juasPixelate": 0,
+  "juasGlitch": 0,
+  "u_juasGlitch": 0,
+  "juasChromaSplit": 0.22,
+  "u_juasChromaSplit": 0.22,
+  "juasHalftone": 0,
+  "u_juasHalftone": 0,
+  "juasHalftonePitch": 3.5,
+  "u_juasHalftonePitch": 3.5,
+  "juasScanlines": 0,
+  "u_juasScanlines": 0,
+  "juasGrain": 0.14,
+  "u_juasGrain": 0.14,
+  "juasVignette": 0.28,
+  "u_juasVignette": 0.28,
+  "juasBloom": 0.25,
+  "u_juasBloom": 0.25,
+  "juasHueShift": 0,
+  "u_juasHueShift": 0,
+  "juasVibrance": 1.12,
+  "u_juasVibrance": 1.12,
+  "juasGamma": 1,
+  "u_juasGamma": 1,
+  "juasPosterize": 0,
+  "u_juasPosterize": 0,
+  "color1": "#1a0a0c",
+  "color2": "#761c18",
+  "color3": "#c6402a",
+  "color4": "#f68a44",
+  "color5": "#ffe2b8"
+};
+
+export const COMPONENT_PRESETS: Record<string, Record<string, unknown>> = {
+  "preset1": {
+    "u_colors": [
+      "#1a0a0c",
+      "#761c18",
+      "#c6402a",
+      "#f68a44",
+      "#ffe2b8"
+    ],
+    "color1": "#1a0a0c",
+    "color2": "#761c18",
+    "color3": "#c6402a",
+    "color4": "#f68a44",
+    "color5": "#ffe2b8",
+    "colorCount": 5,
+    "u_colorCount": 5,
+    "colorBack": "#1a0a0c",
+    "u_colorBack": "#1a0a0c",
+    "grainEnabled": true,
+    "u_grainEnabled": true,
+    "grainAmount": 0.28,
+    "u_grainAmount": 0.28,
+    "density": 1.6,
+    "u_density": 1.6,
+    "angle1": 0,
+    "u_angle1": 0,
+    "angle2": 0,
+    "u_angle2": 0,
+    "length": 1.1,
+    "u_length": 1.1,
+    "edges": false,
+    "u_edges": false,
+    "blur": 0,
+    "u_blur": 0,
+    "fadeIn": 1,
+    "u_fadeIn": 1,
+    "fadeOut": 0.3,
+    "u_fadeOut": 0.3,
+    "gradient": 0,
+    "u_gradient": 0,
+    "rotation": 0,
+    "u_rotation": 0,
+    "offsetX": 0,
+    "u_offsetX": 0,
+    "offsetY": 0,
+    "u_offsetY": 0,
+    "loop": 22,
+    "u_loop": 22,
+    "seed": 3519,
+    "u_seed": 3519,
+    "speed": 0.78,
+    "u_speed": 0.78,
+    "scale": 0.99,
+    "u_scale": 0.99,
+    "waveAngle": -2,
+    "u_waveAngle": -2,
+    "distBias": -0.18,
+    "u_distBias": -0.18,
+    "centerBiasX": 0,
+    "u_centerBiasX": 0,
+    "aspectStretch": 1,
+    "u_aspectStretch": 1,
+    "fluteCurve": 1,
+    "u_fluteCurve": 1,
+    "waveFreq": 1.53,
+    "u_waveFreq": 1.53,
+    "waveFreqX": 1,
+    "u_waveFreqX": 1,
+    "waveFreqY": 1,
+    "u_waveFreqY": 1,
+    "waveAmplitude": 1,
+    "u_waveAmplitude": 1,
+    "pleatHarmonics": 1,
+    "u_pleatHarmonics": 1,
+    "ridgeSharpness": 1,
+    "u_ridgeSharpness": 1,
+    "turbAmp": 0.67,
+    "u_turbAmp": 0.67,
+    "turbFreq": 1,
+    "u_turbFreq": 1,
+    "turbIter": 4,
+    "u_turbIter": 4,
+    "warp": 0.5,
+    "u_warp": 0.5,
+    "valleyDepth": 0.25,
+    "u_valleyDepth": 0.25,
+    "silkSheen": 0.84,
+    "u_silkSheen": 0.84,
+    "causticRim": 0.65,
+    "u_causticRim": 0.65,
+    "bevelWidth": 1,
+    "u_bevelWidth": 1,
+    "dispersion": 0,
+    "u_dispersion": 0,
+    "innerGlow": 0.35,
+    "u_innerGlow": 0.35,
+    "mousePush": 0.75,
+    "u_mousePush": 0.75,
+    "mouseRadius": 0.65,
+    "u_mouseRadius": 0.65,
+    "contrast": 1.15,
+    "u_contrast": 1.15,
+    "saturation": 1.22,
+    "u_saturation": 1.22,
+    "exposure": 1.08,
+    "u_exposure": 1.08,
+    "juasEnabled": false,
+    "u_juasEnabled": false,
+    "juasTimeSpeed": 1,
+    "u_juasTimeSpeed": 1,
+    "juasTimeOffset": 0,
+    "u_juasTimeOffset": 0,
+    "juasZoom": 1,
+    "u_juasZoom": 1,
+    "juasRotate": 0,
+    "u_juasRotate": 0,
+    "juasPanX": 0,
+    "u_juasPanX": 0,
+    "juasPanY": 0,
+    "u_juasPanY": 0,
+    "juasKaleido": 0,
+    "u_juasKaleido": 0,
+    "juasPolarWrap": 0,
+    "u_juasPolarWrap": 0,
+    "juasRippleAmp": 0,
+    "u_juasRippleAmp": 0,
+    "juasRippleFreq": 6,
+    "u_juasRippleFreq": 6,
+    "juasPixelate": 0,
+    "u_juasPixelate": 0,
+    "juasGlitch": 0,
+    "u_juasGlitch": 0,
+    "juasChromaSplit": 0.22,
+    "u_juasChromaSplit": 0.22,
+    "juasHalftone": 0,
+    "u_juasHalftone": 0,
+    "juasHalftonePitch": 3.5,
+    "u_juasHalftonePitch": 3.5,
+    "juasScanlines": 0,
+    "u_juasScanlines": 0,
+    "juasGrain": 0.14,
+    "u_juasGrain": 0.14,
+    "juasVignette": 0.28,
+    "u_juasVignette": 0.28,
+    "juasBloom": 0.25,
+    "u_juasBloom": 0.25,
+    "juasHueShift": 0,
+    "u_juasHueShift": 0,
+    "juasVibrance": 1.12,
+    "u_juasVibrance": 1.12,
+    "juasGamma": 1,
+    "u_juasGamma": 1,
+    "juasPosterize": 0,
+    "u_juasPosterize": 0
+  },
+  "preset2": {
+    "u_colors": [
+      "#1a0a0c",
+      "#761c18",
+      "#c6402a",
+      "#f68a44",
+      "#ffe2b8"
+    ],
+    "color1": "#1a0a0c",
+    "color2": "#761c18",
+    "color3": "#c6402a",
+    "color4": "#f68a44",
+    "color5": "#ffe2b8",
+    "colorCount": 5,
+    "u_colorCount": 5,
+    "colorBack": "#1a0a0c",
+    "u_colorBack": "#1a0a0c",
+    "grainEnabled": true,
+    "u_grainEnabled": true,
+    "grainAmount": 0.28,
+    "u_grainAmount": 0.28,
+    "density": 1.6,
+    "u_density": 1.6,
+    "angle1": 0,
+    "u_angle1": 0,
+    "angle2": 0,
+    "u_angle2": 0,
+    "length": 1.1,
+    "u_length": 1.1,
+    "edges": false,
+    "u_edges": false,
+    "blur": 0,
+    "u_blur": 0,
+    "fadeIn": 1,
+    "u_fadeIn": 1,
+    "fadeOut": 0.3,
+    "u_fadeOut": 0.3,
+    "gradient": 0,
+    "u_gradient": 0,
+    "rotation": 0,
+    "u_rotation": 0,
+    "offsetX": 0,
+    "u_offsetX": 0,
+    "offsetY": 0,
+    "u_offsetY": 0,
+    "loop": 22,
+    "u_loop": 22,
+    "seed": 3519,
+    "u_seed": 3519,
+    "speed": 0.78,
+    "u_speed": 0.78,
+    "scale": 0.99,
+    "u_scale": 0.99,
+    "waveAngle": -2,
+    "u_waveAngle": -2,
+    "distBias": -0.18,
+    "u_distBias": -0.18,
+    "centerBiasX": 0,
+    "u_centerBiasX": 0,
+    "aspectStretch": 1,
+    "u_aspectStretch": 1,
+    "fluteCurve": 1,
+    "u_fluteCurve": 1,
+    "waveFreq": 2.0655,
+    "u_waveFreq": 2.0655,
+    "waveFreqX": 1,
+    "u_waveFreqX": 1,
+    "waveFreqY": 1,
+    "u_waveFreqY": 1,
+    "waveAmplitude": 1,
+    "u_waveAmplitude": 1,
+    "pleatHarmonics": 2.45,
+    "u_pleatHarmonics": 2.45,
+    "ridgeSharpness": 2.35,
+    "u_ridgeSharpness": 2.35,
+    "turbAmp": 0.67,
+    "u_turbAmp": 0.67,
+    "turbFreq": 1,
+    "u_turbFreq": 1,
+    "turbIter": 4,
+    "u_turbIter": 4,
+    "warp": 0.5,
+    "u_warp": 0.5,
+    "valleyDepth": 0.25,
+    "u_valleyDepth": 0.25,
+    "silkSheen": 0.84,
+    "u_silkSheen": 0.84,
+    "causticRim": 0.65,
+    "u_causticRim": 0.65,
+    "bevelWidth": 1,
+    "u_bevelWidth": 1,
+    "dispersion": 0,
+    "u_dispersion": 0,
+    "innerGlow": 0.35,
+    "u_innerGlow": 0.35,
+    "mousePush": 0.75,
+    "u_mousePush": 0.75,
+    "mouseRadius": 0.65,
+    "u_mouseRadius": 0.65,
+    "contrast": 1.38,
+    "u_contrast": 1.38,
+    "saturation": 1.22,
+    "u_saturation": 1.22,
+    "exposure": 1.08,
+    "u_exposure": 1.08,
+    "juasEnabled": false,
+    "u_juasEnabled": false
+  },
+  "preset3": {
+    "u_colors": [
+      "#761c18",
+      "#c6402a",
+      "#f68a44",
+      "#ffe2b8",
+      "#1a0a0c"
+    ],
+    "color1": "#761c18",
+    "color2": "#c6402a",
+    "color3": "#f68a44",
+    "color4": "#ffe2b8",
+    "color5": "#1a0a0c",
+    "colorCount": 5,
+    "u_colorCount": 5,
+    "colorBack": "#1a0a0c",
+    "u_colorBack": "#1a0a0c",
+    "grainEnabled": true,
+    "u_grainEnabled": true,
+    "grainAmount": 0.28,
+    "u_grainAmount": 0.28,
+    "density": 1.6,
+    "u_density": 1.6,
+    "angle1": 0,
+    "u_angle1": 0,
+    "angle2": 0,
+    "u_angle2": 0,
+    "length": 1.1,
+    "u_length": 1.1,
+    "edges": false,
+    "u_edges": false,
+    "blur": 0,
+    "u_blur": 0,
+    "fadeIn": 1,
+    "u_fadeIn": 1,
+    "fadeOut": 0.3,
+    "u_fadeOut": 0.3,
+    "gradient": 0,
+    "u_gradient": 0,
+    "rotation": 0,
+    "u_rotation": 0,
+    "offsetX": 0,
+    "u_offsetX": 0,
+    "offsetY": 0,
+    "u_offsetY": 0,
+    "loop": 22,
+    "u_loop": 22,
+    "seed": 3519,
+    "u_seed": 3519,
+    "speed": 0.78,
+    "u_speed": 0.78,
+    "scale": 0.99,
+    "u_scale": 0.99,
+    "waveAngle": -2,
+    "u_waveAngle": -2,
+    "distBias": -0.18,
+    "u_distBias": -0.18,
+    "centerBiasX": 0,
+    "u_centerBiasX": 0,
+    "aspectStretch": 1,
+    "u_aspectStretch": 1,
+    "fluteCurve": 1,
+    "u_fluteCurve": 1,
+    "waveFreq": 1.53,
+    "u_waveFreq": 1.53,
+    "waveFreqX": 1,
+    "u_waveFreqX": 1,
+    "waveFreqY": 1,
+    "u_waveFreqY": 1,
+    "waveAmplitude": 1,
+    "u_waveAmplitude": 1,
+    "pleatHarmonics": 0.72,
+    "u_pleatHarmonics": 0.72,
+    "ridgeSharpness": 0.85,
+    "u_ridgeSharpness": 0.85,
+    "turbAmp": 1.15,
+    "u_turbAmp": 1.15,
+    "turbFreq": 1,
+    "u_turbFreq": 1,
+    "turbIter": 4,
+    "u_turbIter": 4,
+    "warp": 1.75,
+    "u_warp": 1.75,
+    "valleyDepth": 0.25,
+    "u_valleyDepth": 0.25,
+    "silkSheen": 0.84,
+    "u_silkSheen": 0.84,
+    "causticRim": 0.65,
+    "u_causticRim": 0.65,
+    "bevelWidth": 1,
+    "u_bevelWidth": 1,
+    "dispersion": 0,
+    "u_dispersion": 0,
+    "innerGlow": 0.35,
+    "u_innerGlow": 0.35,
+    "mousePush": 0.75,
+    "u_mousePush": 0.75,
+    "mouseRadius": 0.65,
+    "u_mouseRadius": 0.65,
+    "contrast": 1.15,
+    "u_contrast": 1.15,
+    "saturation": 1.22,
+    "u_saturation": 1.22,
+    "exposure": 1.08,
+    "u_exposure": 1.08,
+    "juasEnabled": false,
+    "u_juasEnabled": false
+  },
+  "preset4": {
+    "u_colors": [
+      "#1a0a0c",
+      "#f68a44",
+      "#ffe2b8",
+      "#761c18",
+      "#c6402a"
+    ],
+    "color1": "#1a0a0c",
+    "color2": "#f68a44",
+    "color3": "#ffe2b8",
+    "color4": "#761c18",
+    "color5": "#c6402a",
+    "colorCount": 5,
+    "u_colorCount": 5,
+    "colorBack": "#1a0a0c",
+    "u_colorBack": "#1a0a0c",
+    "grainEnabled": true,
+    "u_grainEnabled": true,
+    "grainAmount": 0.28,
+    "u_grainAmount": 0.28,
+    "density": 1.6,
+    "u_density": 1.6,
+    "angle1": 0,
+    "u_angle1": 0,
+    "angle2": 0,
+    "u_angle2": 0,
+    "length": 1.1,
+    "u_length": 1.1,
+    "edges": true,
+    "u_edges": true,
+    "blur": 0,
+    "u_blur": 0,
+    "fadeIn": 1,
+    "u_fadeIn": 1,
+    "fadeOut": 0.3,
+    "u_fadeOut": 0.3,
+    "gradient": 0,
+    "u_gradient": 0,
+    "rotation": 0,
+    "u_rotation": 0,
+    "offsetX": 0,
+    "u_offsetX": 0,
+    "offsetY": 0,
+    "u_offsetY": 0,
+    "loop": 22,
+    "u_loop": 22,
+    "seed": 3519,
+    "u_seed": 3519,
+    "speed": 0.78,
+    "u_speed": 0.78,
+    "scale": 0.99,
+    "u_scale": 0.99,
+    "waveAngle": -2,
+    "u_waveAngle": -2,
+    "distBias": -0.18,
+    "u_distBias": -0.18,
+    "centerBiasX": 0,
+    "u_centerBiasX": 0,
+    "aspectStretch": 1,
+    "u_aspectStretch": 1,
+    "fluteCurve": 1,
+    "u_fluteCurve": 1,
+    "waveFreq": 1.53,
+    "u_waveFreq": 1.53,
+    "waveFreqX": 1,
+    "u_waveFreqX": 1,
+    "waveFreqY": 1,
+    "u_waveFreqY": 1,
+    "waveAmplitude": 1,
+    "u_waveAmplitude": 1,
+    "pleatHarmonics": 1,
+    "u_pleatHarmonics": 1,
+    "ridgeSharpness": 1,
+    "u_ridgeSharpness": 1,
+    "turbAmp": 0.67,
+    "u_turbAmp": 0.67,
+    "turbFreq": 1,
+    "u_turbFreq": 1,
+    "turbIter": 4,
+    "u_turbIter": 4,
+    "warp": 0.5,
+    "u_warp": 0.5,
+    "valleyDepth": 0.25,
+    "u_valleyDepth": 0.25,
+    "silkSheen": 1.45,
+    "u_silkSheen": 1.45,
+    "causticRim": 0.65,
+    "u_causticRim": 0.65,
+    "bevelWidth": 1,
+    "u_bevelWidth": 1,
+    "dispersion": 0.95,
+    "u_dispersion": 0.95,
+    "innerGlow": 0.35,
+    "u_innerGlow": 0.35,
+    "mousePush": 0.75,
+    "u_mousePush": 0.75,
+    "mouseRadius": 0.65,
+    "u_mouseRadius": 0.65,
+    "contrast": 1.15,
+    "u_contrast": 1.15,
+    "saturation": 1.22,
+    "u_saturation": 1.22,
+    "exposure": 1.08,
+    "u_exposure": 1.08,
+    "juasEnabled": false,
+    "u_juasEnabled": false
+  }
+};
+
+function parseColorToVec4(input: string): [number, number, number, number] {
+  const s = (input || "").trim();
+  if (s.startsWith("#")) {
+    let hex = s.slice(1);
+    if (hex.length === 3) {
+      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    }
+    if (hex.length === 6) {
+      return [
+        parseInt(hex.slice(0, 2), 16) / 255,
+        parseInt(hex.slice(2, 4), 16) / 255,
+        parseInt(hex.slice(4, 6), 16) / 255,
+        1,
+      ];
+    }
+  }
+  const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (m) {
+    return [
+      Math.min(1, Math.max(0, parseFloat(m[1]) / 255)),
+      Math.min(1, Math.max(0, parseFloat(m[2]) / 255)),
+      Math.min(1, Math.max(0, parseFloat(m[3]) / 255)),
+      m[4] !== undefined ? parseFloat(m[4]) : 1,
+    ];
+  }
+  return [0.1, 0.4, 0.9, 1];
+}
+
+function hasActiveJuasPostFx(overrides: Record<string, unknown>): boolean {
+  if (
+    overrides.juasEnabled === true ||
+    overrides.u_juasEnabled === true ||
+    overrides.u_juasEnabled === 1
+  ) {
+    return true;
+  }
+  const zeroKeys = [
+    "juasBloom",
+    "juasChroma",
+    "juasGrain",
+    "juasVignette",
+    "juasScanlines",
+    "juasHalftone",
+    "juasFrost",
+    "juasSepia",
+    "juasInvert",
+    "juasPixelate",
+    "juasKaleido",
+    "juasRipple",
+    "juasEdgeGlow",
+    "juasPosterize",
+    "juasSolarize",
+    "juasDuotone",
+    "juasThermal",
+    "juasPrism",
+    "juasExposure",
+    "juasHueShift",
+  ];
+  for (const k of zeroKeys) {
+    const v = overrides[k] ?? overrides["u_" + k];
+    if (typeof v === "number" && Math.abs(v) > 0.005) return true;
+  }
+  const unitKeys = ["juasVibrance", "juasGamma"];
+  for (const k of unitKeys) {
+    const v = overrides[k] ?? overrides["u_" + k];
+    if (typeof v === "number" && Math.abs(v - 1) > 0.005) return true;
+  }
+  return false;
+}
+
+export const ShaderGradientWebGL: React.FC<ShaderGradientWebGLProps> = ({
+  preset = "preset1",
+  paused = false,
+  color1 = "#1a0a0c",
+  color2 = "#761c18",
+  color3 = "#c6402a",
+  color4 = "#f68a44",
+  color5 = "#ffe2b8",
+  colorCount = 5,
+  colorBack = "#1a0a0c",
+  waveFreq = 1.53,
+  waveAmplitude = 1,
+  pleatHarmonics = 1,
+  ridgeSharpness = 1,
+  turbAmp = 0.67,
+  warp = 0.5,
+  bevelWidth = 1,
+  silkSheen = 0.84,
+  causticRim = 0.65,
+  dispersion = 0,
+  edges = false,
+  grainEnabled = true,
+  grainAmount = 0.28,
+  speed = 0.78,
+  seed = 3519,
+  scale = 0.99,
+  rotation = 0,
+  waveAngle = -2,
+  offsetX = 0,
+  offsetY = 0,
+  distBias = -0.18,
+  centerBiasX = 0,
+  aspectStretch = 1,
+  density = 1.6,
+  waveFreqX = 1,
+  waveFreqY = 1,
+  fluteCurve = 1,
+  angle1 = 0,
+  angle2 = 0,
+  length = 1.1,
+  blur = 0,
+  fadeIn = 1,
+  fadeOut = 0.3,
+  gradient = 0,
+  turbFreq = 1,
+  turbIter = 4,
+  valleyDepth = 0.25,
+  innerGlow = 0.35,
+  loop = 22,
+  mousePush = 0.75,
+  mouseRadius = 0.65,
+  contrast = 1.15,
+  saturation = 1.22,
+  exposure = 1.08,
+  juasEnabled = false,
+  juasTimeSpeed = 1,
+  juasTimeOffset = 0,
+  juasZoom = 1,
+  juasRotate = 0,
+  juasPanX = 0,
+  juasPanY = 0,
+  juasKaleido = 0,
+  juasPolarWrap = 0,
+  juasRippleAmp = 0,
+  juasRippleFreq = 6,
+  juasPixelate = 0,
+  juasGlitch = 0,
+  juasChromaSplit = 0.22,
+  juasHalftone = 0,
+  juasHalftonePitch = 3.5,
+  juasScanlines = 0,
+  juasGrain = 0.14,
+  juasVignette = 0.28,
+  juasBloom = 0.25,
+  juasHueShift = 0,
+  juasVibrance = 1.12,
+  juasGamma = 1,
+  juasPosterize = 0,
+  className = "",
+  style,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pausedRef = useRef<boolean>(paused);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
+  const prevPresetRef = useRef<string>(preset);
+  const prevPropsRef = useRef<Record<string, unknown> | null>(null);
+
+  const uniformValuesRef = useRef<Record<string, unknown>>({
+    ...DEFAULT_PROPS,
+  });
+
+  // Effect 1: Initialize WebGL2 pipeline once and read live values from uniformValuesRef
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: true,
+      powerPreference: "high-performance",
+    });
+    if (!gl) return;
+
+    const compile = (type: number, src: string) => {
+      const sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+
+    const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const dummyTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, dummyTex);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([0, 0, 0, 255])
+    );
+
+    const locCache = new Map<string, WebGLUniformLocation | null>();
+    const getLoc = (name: string) => {
+      if (locCache.has(name)) return locCache.get(name)!;
+      const loc = gl.getUniformLocation(prog, name);
+      locCache.set(name, loc);
+      return loc;
+    };
+
+    let dpr = 1;
+    const fitCanvas = () => {
+      const rect = canvas.getBoundingClientRect();
+      const deviceRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const MAX_PIXELS = 320_000;
+      const width = Math.max(1, rect.width || window.innerWidth || 960);
+      const height = Math.max(1, rect.height || window.innerHeight || 540);
+      const scale = Math.min(deviceRatio, Math.sqrt(MAX_PIXELS / (width * height)));
+      const w = Math.max(1, Math.floor(width * scale));
+      const h = Math.max(1, Math.floor(height * scale));
+      dpr = scale;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    };
+
+    fitCanvas();
+    const ro = new ResizeObserver(fitCanvas);
+    ro.observe(canvas);
+
+    let rafId = 0;
+    let simTime = 1.6;
+    let lastTs = performance.now();
+
+    const drawCurrentFrame = (dt: number) => {
+      const overrides = uniformValuesRef.current || {};
+      const autoJuasOn = hasActiveJuasPostFx(overrides);
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(prog);
+      gl.bindVertexArray(vao);
+
+      for (const [uKey, defaultVal] of Object.entries(DEFAULT_SCALAR_UNIFORMS)) {
+        const shortKey = uKey.startsWith("u_") ? uKey.slice(2) : uKey;
+        const raw =
+          overrides[shortKey] !== undefined ? overrides[shortKey] : overrides[uKey];
+        let numVal = defaultVal;
+        if (uKey === "u_juasEnabled" && autoJuasOn) {
+          numVal = 1;
+        } else if (typeof raw === "number" && Number.isFinite(raw)) {
+          numVal = raw;
+        } else if (typeof raw === "boolean") {
+          numVal = raw ? 1 : 0;
+        }
+        const loc = getLoc(uKey);
+        if (loc !== null) gl.uniform1f(loc, numVal);
+      }
+
+      for (const [uKey, defaultCss] of Object.entries(DEFAULT_COLOR_UNIFORMS)) {
+        const shortKey = uKey.startsWith("u_") ? uKey.slice(2) : uKey;
+        const raw =
+          overrides[shortKey] !== undefined ? overrides[shortKey] : overrides[uKey];
+        const [r, g, b, a] = parseColorToVec4(
+          typeof raw === "string" ? raw : defaultCss
+        );
+        const loc = getLoc(uKey);
+        if (loc !== null) gl.uniform4f(loc, r, g, b, a);
+      }
+
+      const paletteRaw = [
+        typeof overrides.color1 === "string" ? overrides.color1 : DEFAULT_PALETTE_HEX[0],
+        typeof overrides.color2 === "string" ? overrides.color2 : DEFAULT_PALETTE_HEX[1],
+        typeof overrides.color3 === "string" ? overrides.color3 : DEFAULT_PALETTE_HEX[2],
+        typeof overrides.color4 === "string" ? overrides.color4 : DEFAULT_PALETTE_HEX[3],
+        typeof overrides.color5 === "string" ? overrides.color5 : DEFAULT_PALETTE_HEX[4],
+      ];
+      const lenLoc = getLoc("u_colors_length");
+      if (lenLoc !== null) gl.uniform1i(lenLoc, paletteRaw.length);
+      for (let i = 0; i < 8; i++) {
+        const css = i < paletteRaw.length ? String(paletteRaw[i]) : "#000000";
+        const [r, g, b, a] = parseColorToVec4(css);
+        const itemLoc = getLoc(`u_colors[${i}]`);
+        if (itemLoc !== null) gl.uniform4f(itemLoc, r, g, b, a);
+      }
+
+      const resLoc = getLoc("u_resolution");
+      if (resLoc !== null) gl.uniform2f(resLoc, canvas.width, canvas.height);
+      const timeLoc = getLoc("u_time");
+      if (timeLoc !== null) gl.uniform1f(timeLoc, simTime);
+      const dtLoc = getLoc("u_deltaTime");
+      if (dtLoc !== null) gl.uniform1f(dtLoc, dt);
+      const prLoc = getLoc("u_pixelRatio");
+      if (prLoc !== null) gl.uniform1f(prLoc, dpr);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, dummyTex);
+      const pushLoc = getLoc("u_push_buffer");
+      if (pushLoc !== null) gl.uniform1i(pushLoc, 0);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
+    const renderLoop = (now: number) => {
+      const dt = Math.min(Math.max((now - lastTs) * 0.001, 0.001), 0.08);
+      lastTs = now;
+      if (!pausedRef.current) {
+        simTime += dt;
+      }
+      drawCurrentFrame(dt);
+      rafId = requestAnimationFrame(renderLoop);
+    };
+
+    wakeLoopRef.current = () => {
+      drawCurrentFrame(0.016);
+    };
+
+    rafId = requestAnimationFrame(renderLoop);
+
+    return () => {
+      wakeLoopRef.current = null;
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.deleteBuffer(buf);
+      gl.deleteVertexArray(vao);
+      gl.deleteTexture(dummyTex);
+    };
+  }, []);
+
+  // Effect 2: Sync incoming Juas.dev COMPONENT PROPS changes in place and wake the GPU frame immediately
+  useEffect(() => {
+    pausedRef.current = Boolean(paused);
+
+    if (preset && preset !== prevPresetRef.current && COMPONENT_PRESETS[preset]) {
+      prevPresetRef.current = preset;
+      const p = COMPONENT_PRESETS[preset];
+      for (const [k, v] of Object.entries(p)) {
+        uniformValuesRef.current[k] = v;
+      }
+    }
+
+    const currentProps: Record<string, unknown> = {
+      color1,
+      color2,
+      color3,
+      color4,
+      color5,
+      colorCount,
+      colorBack,
+      waveFreq,
+      waveAmplitude,
+      pleatHarmonics,
+      ridgeSharpness,
+      turbAmp,
+      warp,
+      bevelWidth,
+      silkSheen,
+      causticRim,
+      dispersion,
+      edges,
+      grainEnabled,
+      grainAmount,
+      speed,
+      seed,
+      scale,
+      rotation,
+      waveAngle,
+      offsetX,
+      offsetY,
+      distBias,
+      centerBiasX,
+      aspectStretch,
+      density,
+      waveFreqX,
+      waveFreqY,
+      fluteCurve,
+      angle1,
+      angle2,
+      length,
+      blur,
+      fadeIn,
+      fadeOut,
+      gradient,
+      turbFreq,
+      turbIter,
+      valleyDepth,
+      innerGlow,
+      loop,
+      mousePush,
+      mouseRadius,
+      contrast,
+      saturation,
+      exposure,
+      juasEnabled,
+      juasTimeSpeed,
+      juasTimeOffset,
+      juasZoom,
+      juasRotate,
+      juasPanX,
+      juasPanY,
+      juasKaleido,
+      juasPolarWrap,
+      juasRippleAmp,
+      juasRippleFreq,
+      juasPixelate,
+      juasGlitch,
+      juasChromaSplit,
+      juasHalftone,
+      juasHalftonePitch,
+      juasScanlines,
+      juasGrain,
+      juasVignette,
+      juasBloom,
+      juasHueShift,
+      juasVibrance,
+      juasGamma,
+      juasPosterize,
+    };
+
+    const prev = prevPropsRef.current;
+    for (const [k, v] of Object.entries(currentProps)) {
+      if (v === undefined) continue;
+      if (!prev || prev[k] !== v) {
+        uniformValuesRef.current[k] = v;
+        uniformValuesRef.current["u_" + k] = v;
+        if (prev && k.startsWith("juas") && k !== "juasEnabled") {
+          uniformValuesRef.current.juasEnabled = true;
+          uniformValuesRef.current.u_juasEnabled = 1;
+        }
+      }
+    }
+    prevPropsRef.current = currentProps;
+    wakeLoopRef.current?.();
+  }, [
+    preset,
+    paused,
+    color1,
+    color2,
+    color3,
+    color4,
+    color5,
+    colorCount,
+    colorBack,
+    waveFreq,
+    waveAmplitude,
+    pleatHarmonics,
+    ridgeSharpness,
+    turbAmp,
+    warp,
+    bevelWidth,
+    silkSheen,
+    causticRim,
+    dispersion,
+    edges,
+    grainEnabled,
+    grainAmount,
+    speed,
+    seed,
+    scale,
+    rotation,
+    waveAngle,
+    offsetX,
+    offsetY,
+    distBias,
+    centerBiasX,
+    aspectStretch,
+    density,
+    waveFreqX,
+    waveFreqY,
+    fluteCurve,
+    angle1,
+    angle2,
+    length,
+    blur,
+    fadeIn,
+    fadeOut,
+    gradient,
+    turbFreq,
+    turbIter,
+    valleyDepth,
+    innerGlow,
+    loop,
+    mousePush,
+    mouseRadius,
+    contrast,
+    saturation,
+    exposure,
+    juasEnabled,
+    juasTimeSpeed,
+    juasTimeOffset,
+    juasZoom,
+    juasRotate,
+    juasPanX,
+    juasPanY,
+    juasKaleido,
+    juasPolarWrap,
+    juasRippleAmp,
+    juasRippleFreq,
+    juasPixelate,
+    juasGlitch,
+    juasChromaSplit,
+    juasHalftone,
+    juasHalftonePitch,
+    juasScanlines,
+    juasGrain,
+    juasVignette,
+    juasBloom,
+    juasHueShift,
+    juasVibrance,
+    juasGamma,
+    juasPosterize,
+  ]);
+
+  return (
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{ width: "100%", height: "100%", ...style }}
+    >
+      <canvas ref={canvasRef} className="w-full h-full block" />
+    </div>
+  );
+};
+
+export default ShaderGradientWebGL;
+
+
+demo.tsx
+"use client";
+
+import React from "react";
+import {
+  ShaderGradientWebGL,
+  DEFAULT_PROPS,
+} from "@/components/ui/terracotta-cinnabar-horizon";
+
+export interface ShaderGradientWebGLProps {
+  /**
+   * @title Component Preset (Best 4 In-Built Presets)
+   * @description Select one of the 4 curated In-Built Component presets: preset1 (Default), preset2 (8-Bit Matrix), preset3 (FM Stipple), preset4 (Chroma Offset)
+   * @section Component Presets
+   * @default "preset1"
+   */
+  preset?: 'preset1' | 'preset2' | 'preset3' | 'preset4';
+  /**
+   * @title Paused
+   * @description Freeze animation playback at the current frame
+   * @section Motion & Playback
+   * @default false
+   */
+  paused?: boolean;
+  /**
+   * @title Palette Color 1
+   * @description Palette Color 1 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#1a0a0c"
+   */
+  color1?: string;
+  /**
+   * @title Palette Color 2
+   * @description Palette Color 2 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#761c18"
+   */
+  color2?: string;
+  /**
+   * @title Palette Color 3
+   * @description Palette Color 3 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#c6402a"
+   */
+  color3?: string;
+  /**
+   * @title Palette Color 4
+   * @description Palette Color 4 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#f68a44"
+   */
+  color4?: string;
+  /**
+   * @title Palette Color 5
+   * @description Palette Color 5 (Palette)
+   * @section Palette
+   * @control color
+   * @default "#ffe2b8"
+   */
+  color5?: string;
+  /**
+   * @title colorCount (Active Palette Stops)
+   * @description colorCount (Active Palette Stops) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 1
+   * @max 7
+   * @step 1
+   * @default 5
+   */
+  colorCount?: number;
+  /**
+   * @title colorBack (Stipple Matrix Backdrop)
+   * @description colorBack (Stipple Matrix Backdrop) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @control color
+   * @default "#1a0a0c"
+   */
+  colorBack?: string;
+  /**
+   * @title bandFrequency (Stepped Gradient Folds)
+   * @description bandFrequency (Stepped Gradient Folds) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.4
+   * @max 6
+   * @step 0.05
+   * @default 1.53
+   */
+  waveFreq?: number;
+  /**
+   * @title waveDepth (Dithered Ribbon Swell)
+   * @description waveDepth (Dithered Ribbon Swell) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.1
+   * @max 3
+   * @step 0.02
+   * @default 1
+   */
+  waveAmplitude?: number;
+  /**
+   * @title ditherPitch (Bayer / FM Stipple Scale)
+   * @description ditherPitch (Bayer / FM Stipple Scale) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 3
+   * @step 0.05
+   * @default 1
+   */
+  pleatHarmonics?: number;
+  /**
+   * @title quantizeSteps (Posterize / Threshold Crispness)
+   * @description quantizeSteps (Posterize / Threshold Crispness) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.3
+   * @max 3
+   * @step 0.05
+   * @default 1
+   */
+  ridgeSharpness?: number;
+  /**
+   * @title noiseWarp (Stochastic Dither Drift)
+   * @description noiseWarp (Stochastic Dither Drift) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.05
+   * @max 2
+   * @step 0.02
+   * @default 0.67
+   */
+  turbAmp?: number;
+  /**
+   * @title swirl (Vortex Dither Twist)
+   * @description swirl (Vortex Dither Twist) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 4
+   * @step 0.05
+   * @default 0.5
+   */
+  warp?: number;
+  /**
+   * @title spreadWidth (Transition Band Span)
+   * @description spreadWidth (Transition Band Span) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0.2
+   * @max 2.5
+   * @step 0.02
+   * @default 1
+   */
+  bevelWidth?: number;
+  /**
+   * @title phosphorGain (Stipple Highlight Boost)
+   * @description phosphorGain (Stipple Highlight Boost) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 2
+   * @step 0.02
+   * @default 0.84
+   */
+  silkSheen?: number;
+  /**
+   * @title inkBleed (Halftone Edge Softness)
+   * @description inkBleed (Halftone Edge Softness) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 2
+   * @step 0.02
+   * @default 0.65
+   */
+  causticRim?: number;
+  /**
+   * @title rgbOffset (Chromatic Dither Registration)
+   * @description rgbOffset (Chromatic Dither Registration) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0
+   */
+  dispersion?: number;
+  /**
+   * @title edges (Quantized Band Wireframe)
+   * @description edges (Quantized Band Wireframe) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @default false
+   */
+  edges?: boolean;
+  /**
+   * @title Grain (Subtle Tactile Texture)
+   * @description Grain (Subtle Tactile Texture) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @default true
+   */
+  grainEnabled?: boolean;
+  /**
+   * @title Grain Amount (Fine Grain Mix)
+   * @description Grain Amount (Fine Grain Mix) (1 · Grainient Supply · Bayer & FM Dither Props)
+   * @section 1 · Grainient Supply · Bayer & FM Dither Props
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0.28
+   */
+  grainAmount?: number;
+  /**
+   * @title speed (Animation Velocity)
+   * @description speed (Animation Velocity) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0
+   * @max 3
+   * @step 0.02
+   * @default 0.78
+   */
+  speed?: number;
+  /**
+   * @title frame / seed (Phase Seed)
+   * @description frame / seed (Phase Seed) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0
+   * @max 2000
+   * @step 1
+   * @default 3519
+   */
+  seed?: number;
+  /**
+   * @title scale (Overall Zoom Level)
+   * @description scale (Overall Zoom Level) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0.25
+   * @max 3
+   * @step 0.02
+   * @default 0.99
+   */
+  scale?: number;
+  /**
+   * @title rotation (Canvas Rotation °)
+   * @description rotation (Canvas Rotation °) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0
+   * @max 360
+   * @step 1
+   * @default 0
+   */
+  rotation?: number;
+  /**
+   * @title angle (Flow Incidence Angle °)
+   * @description angle (Flow Incidence Angle °) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -180
+   * @max 180
+   * @step 1
+   * @default -2
+   */
+  waveAngle?: number;
+  /**
+   * @title offsetX (Horizontal Center Shift)
+   * @description offsetX (Horizontal Center Shift) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  offsetX?: number;
+  /**
+   * @title offsetY (Vertical Center Shift)
+   * @description offsetY (Vertical Center Shift) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  offsetY?: number;
+  /**
+   * @title originY (Horizon / Focal Bias Y)
+   * @description originY (Horizon / Focal Bias Y) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -0.8
+   * @max 0.8
+   * @step 0.02
+   * @default -0.18
+   */
+  distBias?: number;
+  /**
+   * @title originX (Focal Center Bias X)
+   * @description originX (Focal Center Bias X) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min -0.8
+   * @max 0.8
+   * @step 0.02
+   * @default 0
+   */
+  centerBiasX?: number;
+  /**
+   * @title aspectRatio (Anamorphic Stretch X/Y)
+   * @description aspectRatio (Anamorphic Stretch X/Y) (2 · Common Transform & Time Props)
+   * @section 2 · Common Transform & Time Props
+   * @min 0.4
+   * @max 2.2
+   * @step 0.02
+   * @default 1
+   */
+  aspectStretch?: number;
+  /**
+   * @title density (Spatial Packing Density)
+   * @description density (Spatial Packing Density) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.2
+   * @max 4
+   * @step 0.01
+   * @default 1.6
+   */
+  density?: number;
+  /**
+   * @title waveX (Longitudinal Frequency X)
+   * @description waveX (Longitudinal Frequency X) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.2
+   * @max 5
+   * @step 0.05
+   * @default 1
+   */
+  waveFreqX?: number;
+  /**
+   * @title waveY (Transverse Frequency Y)
+   * @description waveY (Transverse Frequency Y) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.2
+   * @max 5
+   * @step 0.05
+   * @default 1
+   */
+  waveFreqY?: number;
+  /**
+   * @title spineCurve (S-Curve Spine Arch)
+   * @description spineCurve (S-Curve Spine Arch) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 2.5
+   * @step 0.02
+   * @default 1
+   */
+  fluteCurve?: number;
+  /**
+   * @title angle1 (Primary Perspective Skew)
+   * @description angle1 (Primary Perspective Skew) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  angle1?: number;
+  /**
+   * @title angle2 (Secondary Transverse Skew)
+   * @description angle2 (Secondary Transverse Skew) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min -1
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  angle2?: number;
+  /**
+   * @title length (Envelope Span & Reach)
+   * @description length (Envelope Span & Reach) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0.1
+   * @max 3
+   * @step 0.01
+   * @default 1.1
+   */
+  length?: number;
+  /**
+   * @title blur (Optical Softness & Diffusion)
+   * @description blur (Optical Softness & Diffusion) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  blur?: number;
+  /**
+   * @title fadeIn (Leading Envelope Taper)
+   * @description fadeIn (Leading Envelope Taper) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 1
+   */
+  fadeIn?: number;
+  /**
+   * @title fadeOut (Trailing Falloff Roll)
+   * @description fadeOut (Trailing Falloff Roll) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0.3
+   */
+  fadeOut?: number;
+  /**
+   * @title gradient (Backdrop Color Blend)
+   * @description gradient (Backdrop Color Blend) (3 · Wave, Shear & Envelope Shaping)
+   * @section 3 · Wave, Shear & Envelope Shaping
+   * @min 0
+   * @max 1
+   * @step 0.01
+   * @default 0
+   */
+  gradient?: number;
+  /**
+   * @title noiseScale (Turbulence Spatial Frequency)
+   * @description noiseScale (Turbulence Spatial Frequency) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 0.2
+   * @max 4
+   * @step 0.05
+   * @default 1
+   */
+  turbFreq?: number;
+  /**
+   * @title noiseIterations (Fractal Harmonic Octaves)
+   * @description noiseIterations (Fractal Harmonic Octaves) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 1
+   * @max 8
+   * @step 1
+   * @default 4
+   */
+  turbIter?: number;
+  /**
+   * @title shadows (Obsidian Valley Trench Depth)
+   * @description shadows (Obsidian Valley Trench Depth) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.25
+   */
+  valleyDepth?: number;
+  /**
+   * @title innerGlow (Subsurface Core Radiance)
+   * @description innerGlow (Subsurface Core Radiance) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @min 0
+   * @max 2
+   * @step 0.02
+   * @default 0.35
+   */
+  innerGlow?: number;
+  /**
+   * @title topologyMode (Shader Topology Engine)
+   * @description topologyMode (Shader Topology Engine) (4 · Fractal Octaves & 3D Relief)
+   * @section 4 · Fractal Octaves & 3D Relief
+   * @default 22
+   */
+  loop?: number;
+  /**
+   * @title mousePush (Interactive Cursor Force)
+   * @description mousePush (Interactive Cursor Force) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0
+   * @max 2
+   * @step 0.05
+   * @default 0.75
+   */
+  mousePush?: number;
+  /**
+   * @title mouseRadius (Interactive Cursor Radius)
+   * @description mouseRadius (Interactive Cursor Radius) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.1
+   * @max 1.5
+   * @step 0.05
+   * @default 0.65
+   */
+  mouseRadius?: number;
+  /**
+   * @title contrast (Native Oklab Contrast)
+   * @description contrast (Native Oklab Contrast) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.5
+   * @max 2
+   * @step 0.02
+   * @default 1.15
+   */
+  contrast?: number;
+  /**
+   * @title saturation (Native Chroma Saturation)
+   * @description saturation (Native Chroma Saturation) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.2
+   * @max 2.2
+   * @step 0.02
+   * @default 1.22
+   */
+  saturation?: number;
+  /**
+   * @title exposure (Native Luminous Exposure)
+   * @description exposure (Native Luminous Exposure) (5 · Cursor Physics & Oklab Grade)
+   * @section 5 · Cursor Physics & Oklab Grade
+   * @min 0.4
+   * @max 2
+   * @step 0.02
+   * @default 1.08
+   */
+  exposure?: number;
+  /**
+   * @title Enable juas.dev Studio Props
+   * @description Enable juas.dev Studio Props (juas.dev · Master Switch)
+   * @section juas.dev · Master Switch
+   * @default false
+   */
+  juasEnabled?: boolean;
+  /**
+   * @title juas.dev · Time Velocity Multiplier
+   * @description juas.dev · Time Velocity Multiplier (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min 0
+   * @max 3
+   * @step 0.05
+   * @default 1
+   */
+  juasTimeSpeed?: number;
+  /**
+   * @title juas.dev · Phase Scrub Offset
+   * @description juas.dev · Phase Scrub Offset (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min 0
+   * @max 60
+   * @step 0.25
+   * @default 0
+   */
+  juasTimeOffset?: number;
+  /**
+   * @title juas.dev · Camera Lens Zoom
+   * @description juas.dev · Camera Lens Zoom (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min 0.35
+   * @max 3
+   * @step 0.02
+   * @default 1
+   */
+  juasZoom?: number;
+  /**
+   * @title juas.dev · Canvas Rotation (°)
+   * @description juas.dev · Canvas Rotation (°) (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min -180
+   * @max 180
+   * @step 1
+   * @default 0
+   */
+  juasRotate?: number;
+  /**
+   * @title juas.dev · Camera Pan X
+   * @description juas.dev · Camera Pan X (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min -1
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPanX?: number;
+  /**
+   * @title juas.dev · Camera Pan Y
+   * @description juas.dev · Camera Pan Y (juas.dev · Camera & Time Rig)
+   * @section juas.dev · Camera & Time Rig
+   * @min -1
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPanY?: number;
+  /**
+   * @title juas.dev · Kaleidoscope Mirror Slices
+   * @description juas.dev · Kaleidoscope Mirror Slices (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 12
+   * @step 1
+   * @default 0
+   */
+  juasKaleido?: number;
+  /**
+   * @title juas.dev · Polar Tunnel Projection
+   * @description juas.dev · Polar Tunnel Projection (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPolarWrap?: number;
+  /**
+   * @title juas.dev · Shockwave Ripple Depth
+   * @description juas.dev · Shockwave Ripple Depth (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasRippleAmp?: number;
+  /**
+   * @title juas.dev · Shockwave Ripple Frequency
+   * @description juas.dev · Shockwave Ripple Frequency (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 1
+   * @max 20
+   * @step 0.25
+   * @default 6
+   */
+  juasRippleFreq?: number;
+  /**
+   * @title juas.dev · Mosaic Pixelation Grid
+   * @description juas.dev · Mosaic Pixelation Grid (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasPixelate?: number;
+  /**
+   * @title juas.dev · Scanline Glitch Slice
+   * @description juas.dev · Scanline Glitch Slice (juas.dev · Spatial Warp & Geometry)
+   * @section juas.dev · Spatial Warp & Geometry
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasGlitch?: number;
+  /**
+   * @title juas.dev · Prism RGB Aberration
+   * @description juas.dev · Prism RGB Aberration (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.22
+   */
+  juasChromaSplit?: number;
+  /**
+   * @title juas.dev · Tactile Halftone Matrix
+   * @description juas.dev · Tactile Halftone Matrix (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasHalftone?: number;
+  /**
+   * @title juas.dev · Halftone Cell Pitch (px)
+   * @description juas.dev · Halftone Cell Pitch (px) (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 2
+   * @max 10
+   * @step 0.25
+   * @default 3.5
+   */
+  juasHalftonePitch?: number;
+  /**
+   * @title juas.dev · CRT Phosphor Scanlines
+   * @description juas.dev · CRT Phosphor Scanlines (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0
+   */
+  juasScanlines?: number;
+  /**
+   * @title juas.dev · 35mm Silver Film Grain
+   * @description juas.dev · 35mm Silver Film Grain (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1
+   * @step 0.02
+   * @default 0.14
+   */
+  juasGrain?: number;
+  /**
+   * @title juas.dev · Optical Lens Vignette
+   * @description juas.dev · Optical Lens Vignette (juas.dev · Halftone, Grain & Lens FX)
+   * @section juas.dev · Halftone, Grain & Lens FX
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.28
+   */
+  juasVignette?: number;
+  /**
+   * @title juas.dev · Anamorphic Highlight Bloom
+   * @description juas.dev · Anamorphic Highlight Bloom (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0
+   * @max 1.5
+   * @step 0.02
+   * @default 0.25
+   */
+  juasBloom?: number;
+  /**
+   * @title juas.dev · Oklch Hue Shift (°)
+   * @description juas.dev · Oklch Hue Shift (°) (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min -180
+   * @max 180
+   * @step 1
+   * @default 0
+   */
+  juasHueShift?: number;
+  /**
+   * @title juas.dev · Selective Chroma Vibrance
+   * @description juas.dev · Selective Chroma Vibrance (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0
+   * @max 2.5
+   * @step 0.02
+   * @default 1.12
+   */
+  juasVibrance?: number;
+  /**
+   * @title juas.dev · Midtone Gamma Curve
+   * @description juas.dev · Midtone Gamma Curve (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0.4
+   * @max 2.2
+   * @step 0.02
+   * @default 1
+   */
+  juasGamma?: number;
+  /**
+   * @title juas.dev · Tonal Posterize Steps
+   * @description juas.dev · Tonal Posterize Steps (juas.dev · Color & Mastering Grade)
+   * @section juas.dev · Color & Mastering Grade
+   * @min 0
+   * @max 32
+   * @step 1
+   * @default 0
+   */
+  juasPosterize?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export default function App({
+  preset = "preset1",
+  paused = false,
+  color1 = "#1a0a0c",
+  color2 = "#761c18",
+  color3 = "#c6402a",
+  color4 = "#f68a44",
+  color5 = "#ffe2b8",
+  colorCount = 5,
+  colorBack = "#1a0a0c",
+  waveFreq = 1.53,
+  waveAmplitude = 1,
+  pleatHarmonics = 1,
+  ridgeSharpness = 1,
+  turbAmp = 0.67,
+  warp = 0.5,
+  bevelWidth = 1,
+  silkSheen = 0.84,
+  causticRim = 0.65,
+  dispersion = 0,
+  edges = false,
+  grainEnabled = true,
+  grainAmount = 0.28,
+  speed = 0.78,
+  seed = 3519,
+  scale = 0.99,
+  rotation = 0,
+  waveAngle = -2,
+  offsetX = 0,
+  offsetY = 0,
+  distBias = -0.18,
+  centerBiasX = 0,
+  aspectStretch = 1,
+  density = 1.6,
+  waveFreqX = 1,
+  waveFreqY = 1,
+  fluteCurve = 1,
+  angle1 = 0,
+  angle2 = 0,
+  length = 1.1,
+  blur = 0,
+  fadeIn = 1,
+  fadeOut = 0.3,
+  gradient = 0,
+  turbFreq = 1,
+  turbIter = 4,
+  valleyDepth = 0.25,
+  innerGlow = 0.35,
+  loop = 22,
+  mousePush = 0.75,
+  mouseRadius = 0.65,
+  contrast = 1.15,
+  saturation = 1.22,
+  exposure = 1.08,
+  juasEnabled = false,
+  juasTimeSpeed = 1,
+  juasTimeOffset = 0,
+  juasZoom = 1,
+  juasRotate = 0,
+  juasPanX = 0,
+  juasPanY = 0,
+  juasKaleido = 0,
+  juasPolarWrap = 0,
+  juasRippleAmp = 0,
+  juasRippleFreq = 6,
+  juasPixelate = 0,
+  juasGlitch = 0,
+  juasChromaSplit = 0.22,
+  juasHalftone = 0,
+  juasHalftonePitch = 3.5,
+  juasScanlines = 0,
+  juasGrain = 0.14,
+  juasVignette = 0.28,
+  juasBloom = 0.25,
+  juasHueShift = 0,
+  juasVibrance = 1.12,
+  juasGamma = 1,
+  juasPosterize = 0,
+}: ShaderGradientWebGLProps = {}) {
+  return (
+    <main className="relative w-screen h-screen overflow-hidden bg-black">
+      <ShaderGradientWebGL
+        preset={preset}
+        paused={paused}
+        color1={color1}
+        color2={color2}
+        color3={color3}
+        color4={color4}
+        color5={color5}
+        colorCount={colorCount}
+        colorBack={colorBack}
+        waveFreq={waveFreq}
+        waveAmplitude={waveAmplitude}
+        pleatHarmonics={pleatHarmonics}
+        ridgeSharpness={ridgeSharpness}
+        turbAmp={turbAmp}
+        warp={warp}
+        bevelWidth={bevelWidth}
+        silkSheen={silkSheen}
+        causticRim={causticRim}
+        dispersion={dispersion}
+        edges={edges}
+        grainEnabled={grainEnabled}
+        grainAmount={grainAmount}
+        speed={speed}
+        seed={seed}
+        scale={scale}
+        rotation={rotation}
+        waveAngle={waveAngle}
+        offsetX={offsetX}
+        offsetY={offsetY}
+        distBias={distBias}
+        centerBiasX={centerBiasX}
+        aspectStretch={aspectStretch}
+        density={density}
+        waveFreqX={waveFreqX}
+        waveFreqY={waveFreqY}
+        fluteCurve={fluteCurve}
+        angle1={angle1}
+        angle2={angle2}
+        length={length}
+        blur={blur}
+        fadeIn={fadeIn}
+        fadeOut={fadeOut}
+        gradient={gradient}
+        turbFreq={turbFreq}
+        turbIter={turbIter}
+        valleyDepth={valleyDepth}
+        innerGlow={innerGlow}
+        loop={loop}
+        mousePush={mousePush}
+        mouseRadius={mouseRadius}
+        contrast={contrast}
+        saturation={saturation}
+        exposure={exposure}
+        juasEnabled={juasEnabled}
+        juasTimeSpeed={juasTimeSpeed}
+        juasTimeOffset={juasTimeOffset}
+        juasZoom={juasZoom}
+        juasRotate={juasRotate}
+        juasPanX={juasPanX}
+        juasPanY={juasPanY}
+        juasKaleido={juasKaleido}
+        juasPolarWrap={juasPolarWrap}
+        juasRippleAmp={juasRippleAmp}
+        juasRippleFreq={juasRippleFreq}
+        juasPixelate={juasPixelate}
+        juasGlitch={juasGlitch}
+        juasChromaSplit={juasChromaSplit}
+        juasHalftone={juasHalftone}
+        juasHalftonePitch={juasHalftonePitch}
+        juasScanlines={juasScanlines}
+        juasGrain={juasGrain}
+        juasVignette={juasVignette}
+        juasBloom={juasBloom}
+        juasHueShift={juasHueShift}
+        juasVibrance={juasVibrance}
+        juasGamma={juasGamma}
+        juasPosterize={juasPosterize}
+        className="w-full h-full"
+      />
+    </main>
+  );
+}
+
+App.defaultProps = DEFAULT_PROPS;
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
